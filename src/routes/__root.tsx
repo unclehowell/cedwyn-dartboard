@@ -26,7 +26,7 @@ function BasecampAfterHydration() {
   return null;
 }
 
-const APP_NAME = "Disclosure Rings";
+const APP_NAME = "Disclosure Dartboard";
 
 export const Route = createRootRoute({
   head: () => ({
