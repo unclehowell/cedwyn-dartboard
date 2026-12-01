@@ -1,3 +1,10 @@
+## [1.0.1] - 2026-12-01
+
+### Fixed
+- Corrective release: the initial v1.0.0 tag was cut before catalogue append parts 26–27 had landed. This release is rebuilt from the complete catalogue; the historical v1.0.0 tag is retained unchanged.
+- Remote catalogue builds now begin probing at the first unmerged part, so append parts 26–27 are included.
+- The release workflow verifies both 181-row append files and attaches the rebuilt static site and matching database.
+
 # Changelog
 
 ## [1.0.0] - 2026-12-01
@@ -15,7 +22,7 @@
 
 ### Release
 - Static site served by the estate build at bucklerfamily.estate/dartboard/ (no Worker deploy needed, so the #36 credential blocker no longer holds the public page back).
-- The v1.0.0 release workflow verifies catalogue append parts 26–27 and attaches the built static site and matching database.
+
 
 ## [Unreleased]
 
