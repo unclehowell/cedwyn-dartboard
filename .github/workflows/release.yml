@@ -1,11 +1,16 @@
 name: release
-# Cuts a GitHub release whenever .version on main names a version that has no tag yet.
-# Builds the static Dartboard from the central catalogue and attaches the site and its database to the release.
+# Cuts a GitHub release when .version on main is ready and the central email catalogue is current.
+# Builds the static Dartboard from the central catalogue and attaches the site and its database.
 # Uses only this repository's GITHUB_TOKEN. Never force-pushes and never moves an existing tag.
 on:
   push:
     branches: [main]
-    paths: ['.version', 'CHANGELOG.md', '.github/workflows/release.yml']
+    paths:
+      - '.version'
+      - 'CHANGELOG.md'
+      - '.github/workflows/release.yml'
+      - 'data/core/records/emails/index-append-26.json'
+      - 'data/core/records/emails/index-append-27.json'
   workflow_dispatch:
 permissions:
   contents: write
@@ -21,6 +26,11 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      - name: Require the catalogue data used for v1.0.0
+        run: |
+          set -euo pipefail
+          test -s data/core/records/emails/index-append-26.json
+          test -s data/core/records/emails/index-append-27.json
       - name: Version and tag
         id: v
         run: |
