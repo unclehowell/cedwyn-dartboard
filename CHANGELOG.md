@@ -10,7 +10,7 @@
 
 ### Data
 - **Own database, built from the central catalogue.** `scripts/build-site.mjs` reads the catalogue's email index (plus any `index-append-*.json` rows not yet merged), builds `site/data/dartboard-db.json`, and copies the page. Fails closed if the catalogue cannot be read; a body missing from `config/institutions.json` is still drawn and flagged.
-- **Catalogue brought up to date first.** 362 messages from 6 November to 1 December 2026 were added to the central catalogue (EV-2055 – EV-2416, part 26) before this build.
+- **Catalogue brought up to date first.** 362 messages from 6 November to 1 December 2026 were added to the central catalogue (EV-2055 – EV-2416, parts 26 and 27) before this build.
 - Statuses that depend on today's date are worked out in the visitor's browser, so the board never freezes a clock at build time.
 
 ### Release

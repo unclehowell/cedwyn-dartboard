@@ -43,7 +43,7 @@
     { "name": "South Wales Police", "short": "S Wales Police", "type": "public", "group": "Justice" },
     { "name": "Counter Terrorism Policing (NaCTSO)", "short": "CT Policing", "type": "public", "group": "Justice" },
     { "name": "SFO", "short": "SFO", "type": "public", "group": "Justice" },
-    { "name": "Report Fraud (City of London Police)", "short": "Report Fraud", "type": "public", "group": "Justice" },
+    { "name": "City of London Police (national reporting centre)", "short": "City of London Police", "type": "public", "group": "Justice" },
     { "name": "Judicial Appointments and Conduct Ombudsman", "short": "JACO", "type": "oversight", "group": "Justice" },
     { "name": "Legal regulators", "short": "Legal regulators", "type": "oversight", "group": "Justice" },
     { "name": "The Law Society", "short": "Law Society", "type": "private", "group": "Justice" },
