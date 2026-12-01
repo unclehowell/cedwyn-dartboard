@@ -15,6 +15,7 @@
 
 ### Release
 - Static site served by the estate build at bucklerfamily.estate/dartboard/ (no Worker deploy needed, so the #36 credential blocker no longer holds the public page back).
+- The v1.0.0 release workflow verifies catalogue append parts 26–27 and attaches the built static site and matching database.
 
 ## [Unreleased]
 
