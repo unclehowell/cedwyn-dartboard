@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.0] - 2026-12-01
+
+### The board, rebuilt
+- **Dartboard with no gaps.** One slice per institution (95 bodies, grouped), one ring per escalation option. Every cell now has a state: overdue, awaiting reply, answered, withdrawn by the requester, open option (available, not yet used) or not available for that kind of body.
+- **The climb.** Under the board, eight ramps per institution, bottom to top: preservation notice → request → chase · clarify · narrow → internal review → formal complaint → regulator → ombudsman · MP · Senedd → tribunal · court. Each ramp runs Jan 2025 → Dec 2027 with a tick every month and the year marked on the girder; ramps rise to the right, so 2025 sits low and 2027 high, with the institution at the top throwing its replies down as barrels.
+- **Every email on its ramp, at its date.** Envelopes for emails sent, barrels for replies (faint for automatic replies and acknowledgements), white flags for withdrawals, a green border for requests to resume, gold dots where a line was raised through a regulator, ombudsman, MP or the Senedd. Each opens its catalogue entry. Red and amber markers show statutory deadlines (20 working days for FOI/EIR, one month for subject access) that have run out or are still running.
+- **Ladders** show when each option was first used; dashed ladders at today show the next option still open.
+
+### Data
+- **Own database, built from the central catalogue.** `scripts/build-site.mjs` reads the catalogue's email index (plus any `index-append-*.json` rows not yet merged), builds `site/data/dartboard-db.json`, and copies the page. Fails closed if the catalogue cannot be read; a body missing from `config/institutions.json` is still drawn and flagged.
+- **Catalogue brought up to date first.** 362 messages from 6 November to 1 December 2026 were added to the central catalogue (EV-2055 – EV-2416, parts 26 and 27) before this build.
+- Statuses that depend on today's date are worked out in the visitor's browser, so the board never freezes a clock at build time.
+
+### Release
+- Static site served by the estate build at bucklerfamily.estate/dartboard/ (no Worker deploy needed, so the #36 credential blocker no longer holds the public page back).
+
 ## [Unreleased]
 
 ### Updated

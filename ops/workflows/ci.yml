@@ -1,0 +1,38 @@
+name: snapshot-validation
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+concurrency:
+  group: snapshot-validation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run disclosure snapshot regression
+        run: node --test scripts/disclosure-snapshot.test.mjs
+  dartboard-site:
+    # The public Dartboard (bucklerfamily.estate/dartboard/) is the static site built from the central catalogue.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Dartboard DB rules
+        run: node --test scripts/dartboard-db.test.mjs
+      - name: Build from the live catalogue (GitHub main)
+        run: node scripts/build-site.mjs
+      - name: Page scripts parse
+        run: node --check site/app.js && node --check site/dartboard-db.js

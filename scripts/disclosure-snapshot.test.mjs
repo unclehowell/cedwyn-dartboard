@@ -155,7 +155,7 @@ const trackerSummary = JSON.parse(trackerSource.slice(trackerSummaryStart, track
 const trackerRowsStart = trackerSource.indexOf("[", trackerSource.indexOf("=", trackerSource.indexOf("export const trackerRows: TrackerRow[] =")));
 const trackerRowsEnd = trackerSource.indexOf("];", trackerRowsStart) + 1;
 const trackerRows = JSON.parse(trackerSource.slice(trackerRowsStart, trackerRowsEnd));
-assert.equal(trackerSummary.targetedAddendaThrough, "2026-11-24");
+assert.equal(trackerSummary.targetedAddendaThrough, "2026-11-25");
 assert.equal(trackerSummary.threads, 260);
 assert.equal(trackerSummary.statutoryRequests, 138);
 assert.equal(trackerSummary.emailsSent, 400);
@@ -166,7 +166,7 @@ assert.ok(trackerRows.some((x) => x.refs.includes("F261029") && x.status === "Re
 assert.ok(trackerRows.some((x) => x.refs.includes("F261030") && x.status === "Response received; attachments unread"));
 assert.ok(trackerRows.some((x) => x.refs.includes("D260928") && x.status === "Response received; attachments unread"));
 assert.ok(trackerRows.some((x) => x.refs.includes("WA240304") && x.status === "Requester-closed"));
-assert.ok(trackerRows.some((x) => x.refs.includes("CAS-368638-K3T9L3") && x.status === "Information received — research guidance"));
+assert.ok(trackerRows.some((x) => x.refs.includes("CAS-368638-K3T9L3") && x.status === "Research guidance received; follow-up sent"));
 
 
 console.log("Disclosure snapshot checks passed.");
