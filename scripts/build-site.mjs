@@ -39,10 +39,10 @@ async function remoteCatalogue() {
     return r.json();
   };
   const index = await get(`${RAW}/index.json`);
-  // pending append files are numbered by part (index-append-24.json …); probe upwards from the index's part count
+  // index.parts is the last merged part; only higher-numbered append files can be pending. Probe from the next part.
   const appends = [];
   let misses = 0;
-  for (let n = Math.max(1, (index.parts || 24) - 4); n < 400 && misses < 6; n++) {
+  for (let n = Math.max(1, (index.parts || 24) + 1); n < 400 && misses < 6; n++) {
     const r = await fetch(`${RAW}/index-append-${n}.json`, { headers: { "user-agent": "cedwyn-dartboard-build" } });
     if (r.ok) { appends.push(await r.json()); misses = 0; } else misses++;
   }
