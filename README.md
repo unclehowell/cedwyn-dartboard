@@ -1,5 +1,28 @@
 # Dartboard
 
+**Live:** https://bucklerfamily.estate/dartboard/ (dartboard.bucklerfamily.estate redirects there).
+
+## How it works (v1.0.0, 1 Dec 2026)
+
+```
+Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/records/emails)
+              │  index.json + index-append-*.json
+              ▼
+   node scripts/build-site.mjs  ──►  site/data/dartboard-db.json  (the Dartboard's own database)
+              │                         + site/index.html, app.js, app.css
+              ▼
+   estate build (themes.json: build + dir "site")  ──►  bucklerfamily.estate/dartboard/
+```
+
+- `config/institutions.json` — the register of bodies: type (public / private / oversight) decides which ramps apply.
+- `scripts/dartboard-db.mjs` — every rule (which ramp an email belongs to, statutory clocks, status of a line); shared by the build and the browser.
+- `scripts/dartboard-db.test.mjs` — `npm run test:site`.
+- `site-src/` — the page. `npm run build:site` builds `site/` (set `CATALOGUE_DIR` to use a local catalogue checkout).
+- A merge to `main` is picked up by the estate's `split-repo-watch`, which rebuilds the site. Releases are tagged `v<.version>` with the built site and its database attached.
+
+The TanStack app under `src/` is the earlier version (still the source of the legacy `dartboard` Worker); it is kept for its research panels and is no longer the public page.
+
+
 The Dartboard webapp of [cedwyn.bucklerfamily.estate](https://cedwyn.bucklerfamily.estate/dartboard/), in its own repository.
 
 It was split out of `unclehowell/cedwyn` (branch `dartboard`) on 5 Nov 2026, because that repository holds about 290 branches
