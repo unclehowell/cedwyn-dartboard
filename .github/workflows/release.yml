@@ -1,0 +1,52 @@
+name: release
+# Cuts a GitHub release whenever .version on main names a version that has no tag yet.
+# Builds the static Dartboard from the central catalogue and attaches the site and its database to the release.
+# Uses only this repository's GITHUB_TOKEN. Never force-pushes and never moves an existing tag.
+on:
+  push:
+    branches: [main]
+    paths: ['.version', 'CHANGELOG.md', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Version and tag
+        id: v
+        run: |
+          set -euo pipefail
+          V=$(tr -d ' \n' < .version)
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then echo "exists=1" >> "$GITHUB_OUTPUT"; else echo "exists=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Test and build
+        if: steps.v.outputs.exists == '0'
+        run: |
+          set -euo pipefail
+          node --test scripts/dartboard-db.test.mjs
+          node scripts/build-site.mjs
+          (cd site && zip -qr "../dartboard-site-v${{ steps.v.outputs.version }}.zip" .)
+          cp site/data/dartboard-db.json "dartboard-db-v${{ steps.v.outputs.version }}.json"
+      - name: Release notes from CHANGELOG
+        if: steps.v.outputs.exists == '0'
+        run: |
+          V='${{ steps.v.outputs.version }}'
+          awk -v v="$V" 'BEGIN{p=0} /^## \[/{ if(p) exit; if(index($0,"["v"]")) p=1 } p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $V" > notes.md
+      - name: Create release
+        if: steps.v.outputs.exists == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V='${{ steps.v.outputs.version }}'
+          gh release create "v$V" --target "$GITHUB_SHA" --title "Disclosure Dartboard v$V" --notes-file notes.md \
+            "dartboard-site-v$V.zip" "dartboard-db-v$V.json"
