@@ -29,8 +29,9 @@ jobs:
       - name: Require the catalogue data used for v1.0.0
         run: |
           set -euo pipefail
-          test -s data/core/records/emails/index-append-26.json
-          test -s data/core/records/emails/index-append-27.json
+          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-26.json -o /tmp/email-26.json
+          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-27.json -o /tmp/email-27.json
+          node -e "for (const n of [26,27]) { const x=require('/tmp/email-'+n+'.json'); if (!Array.isArray(x.records) || x.records.length !== 181) process.exit(1); }"
       - name: Version and tag
         id: v
         run: |
