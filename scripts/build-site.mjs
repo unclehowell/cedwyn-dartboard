@@ -97,7 +97,7 @@ const agentIndex = {
   generatedAt: db.built,
   catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows, latestEmail: db.source.latestEmail },
   summary: { institutions: db.bodies.length, catalogueRows: db.source.rows, sentEmails: sentEmails, receivedEmails: receivedEmails, institutionEvents: events, institutionSent: institutionSent, institutionReceived: institutionReceived, groups: db.groups },
-  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "openapi.json", resourceDirectory: "resources.json", llms: "llms.txt", webmcp: "mcp.json" },
+  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "api-spec.json", resourceDirectory: "resources.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
   excluded: db.excluded,
   interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
@@ -156,7 +156,7 @@ const webmcp = {
     agentIndex: "https://bucklerfamily.estate/dartboard/agent-index.json",
     database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
     apiSpec: "https://bucklerfamily.estate/dartboard/api-spec.json",
-    openapi: "https://bucklerfamily.estate/dartboard/openapi.json",
+    openapi: "https://bucklerfamily.estate/dartboard/api-spec.json",
     resourceDirectory: "https://bucklerfamily.estate/dartboard/resources.json",
     llms: "https://bucklerfamily.estate/dartboard/llms.txt"
   },
@@ -179,7 +179,7 @@ await writeFile(join(OUT, "llms.txt"), [
   "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json",
   "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
   "- OpenAPI specification: https://bucklerfamily.estate/dartboard/api-spec.json",
-  "- OpenAPI compatibility path: https://bucklerfamily.estate/dartboard/openapi.json",
+
   "- Machine-readable resource directory: https://bucklerfamily.estate/dartboard/resources.json",
   "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json",
    "",
