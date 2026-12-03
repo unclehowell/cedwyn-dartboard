@@ -1,9 +1,9 @@
 ## [1.0.2] - 2026-12-03
 
 ### Updated
-- Backfill 14 newly received messages (EV-2417–EV-2430) dated 1–3 December 2026 and 10 outgoing enquiries (EV-2431–EV-2440) dated 2 December into the central master catalogue.
+- Backfill 26 newly received messages (EV-2417–EV-2430 and EV-2441–EV-2452) dated 1–3 December 2026 and 15 sent enquiries/supplements (EV-2431–EV-2440 and EV-2453–EV-2457) dated 1–2 December into the central master catalogue.
 - Add the corresponding institutions to the Dartboard register, with NPCC's limited designated-function FOIA scope and unconfirmed Data Unit Wales status kept explicit.
-- Rebuild from append parts 26–29 so the new correspondence appears on the board without duplicating prior messages.
+- Rebuild from append parts 26–30 so all 41 newly reconciled messages appear on the board without duplicating prior messages.
 
 ### Added
 - Public machine-readable agent index at `/dartboard/agent-index.json`.
