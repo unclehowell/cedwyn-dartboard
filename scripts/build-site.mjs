@@ -97,7 +97,7 @@ const agentIndex = {
   generatedAt: db.built,
   catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows, latestEmail: db.source.latestEmail },
   summary: { institutions: db.bodies.length, catalogueRows: db.source.rows, sentEmails: sentEmails, receivedEmails: receivedEmails, institutionEvents: events, institutionSent: institutionSent, institutionReceived: institutionReceived, groups: db.groups },
-  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "openapi.json", agentSitemap: "agent-sitemap.json", llms: "llms.txt", webmcp: "mcp.json" },
+  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "openapi.json", resourceDirectory: "resources.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
   excluded: db.excluded,
   interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
@@ -139,7 +139,7 @@ const openapi = {
         responses: { "200": { description: "Read-only WebMCP manifest", content: { "application/json": { schema: { type: "object" } } } } }
       }
     },
-    "/agent-sitemap.json": { get: { operationId: "getDartboardAgentSitemap", summary: "Get the agent resource directory", responses: { "200": { description: "JSON resource directory", content: { "application/json": { schema: { type: "object" } } } } } } },
+    "/resources.json": { get: { operationId: "getDartboardResourceDirectory", summary: "Get the machine-readable resource directory", responses: { "200": { description: "JSON resource directory", content: { "application/json": { schema: { type: "object" } } } } } } },
     "/sitemap.xml": {
       get: {
         operationId: "getDartboardSitemap",
@@ -168,7 +168,7 @@ const webmcp = {
     database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
     apiSpec: "https://bucklerfamily.estate/dartboard/api-spec.json",
     openapi: "https://bucklerfamily.estate/dartboard/openapi.json",
-    agentSitemap: "https://bucklerfamily.estate/dartboard/agent-sitemap.json",
+    resourceDirectory: "https://bucklerfamily.estate/dartboard/resources.json",
     llms: "https://bucklerfamily.estate/dartboard/llms.txt"
   },
   tools: [
@@ -191,9 +191,9 @@ await writeFile(join(OUT, "llms.txt"), [
   "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
   "- OpenAPI specification: https://bucklerfamily.estate/dartboard/api-spec.json",
   "- OpenAPI compatibility path: https://bucklerfamily.estate/dartboard/openapi.json",
-  "- Agent resource directory: https://bucklerfamily.estate/dartboard/agent-sitemap.json",
+  "- Machine-readable resource directory: https://bucklerfamily.estate/dartboard/resources.json",
   "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json",
-  "- XML sitemap: https://bucklerfamily.estate/dartboard/sitemap.xml", "",
+   "",
   "## Agent access",
   "The estate's first-party WebMCP bridge registers search_dartboard_correspondence, get_dartboard_institution, list_case_public_resources and read_case_public_resource in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and api-spec.json; no remote MCP-over-HTTP transport is claimed.", "",
   "## Interpretation",
@@ -205,9 +205,9 @@ await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: http
 const sitemapUrls = ["https://bucklerfamily.estate/dartboard/", "https://bucklerfamily.estate/dartboard/agent-index.json", "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "https://bucklerfamily.estate/dartboard/openapi.json", "https://bucklerfamily.estate/dartboard/llms.txt", "https://bucklerfamily.estate/dartboard/mcp.json"];
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>').join("\n") + "\n</urlset>\n";
 await writeFile(join(OUT, "sitemap.xml"), sitemap);
-const agentSitemap = {
-  schema: "cedwyn-agent-sitemap/1.0",
-  title: "Disclosure Dartboard machine-readable resource index",
+const resourceDirectory = {
+  schema: "cedwyn-resource-directory/1.0",
+  title: "Disclosure Dartboard machine-readable resources",
   generatedAt: db.built,
   baseUrl: "https://bucklerfamily.estate/dartboard/",
   readOnly: true,
@@ -221,6 +221,6 @@ const agentSitemap = {
   ],
   privacy: "Metadata only; no email bodies, private addresses, attachment contents or mailbox credentials."
 };
-await writeFile(join(OUT, "agent-sitemap.json"), JSON.stringify(agentSitemap, null, 2) + "\n");
+await writeFile(join(OUT, "resources.json"), JSON.stringify(resourceDirectory, null, 2) + "\n");
 const size = (await stat(join(OUT, "data/dartboard-db.json"))).size;
 console.log("[dartboard] " + cat.from + ": " + rows.length + " catalogue rows (" + appended + " from appends) → " + db.bodies.length + " bodies, " + events + " institution events (" + sentEmails + " unique sent / " + receivedEmails + " unique received), latest email " + db.source.latestEmail + ", " + (size / 1024).toFixed(0) + " KB → site/");
