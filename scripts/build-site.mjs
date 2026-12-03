@@ -104,13 +104,48 @@ const agentIndex = {
 };
 const openapi = {
   openapi: "3.1.0",
-  info: { title: "Disclosure Dartboard read-only API", version, description: "Static JSON resources generated from the public email metadata catalogue. No write operations are exposed." },
+  info: {
+    title: "Disclosure Dartboard read-only API",
+    version,
+    description: "Static JSON resources generated from the public email metadata catalogue. All operations are read-only."
+  },
   servers: [{ url: "https://bucklerfamily.estate/dartboard" }],
   paths: {
-    "/agent-index.json": { get: { operationId: "getDartboardAgentIndex", summary: "Get the Dartboard machine index", responses: { "200": { description: "Machine-readable index", content: { "application/json": { schema: { type: "object" } } } } } } },
-    "/data/dartboard-db.json": { get: { operationId: "getDartboardDatabase", summary: "Get the complete public Dartboard database", responses: { "200": { description: "Institution and correspondence metadata", content: { "application/json": { schema: { type: "object", required: ["schema", "source", "bodies", "ramps"], properties: { schema: { type: "string" }, source: { type: "object" }, bodies: { type: "array", items: { type: "object" } }, ramps: { type: "array", items: { type: "object" } } } } } } } } },
-    "/llms.txt": { get: { operationId: "getDartboardAgentGuide", summary: "Get the agent guide", responses: { "200": { description: "Plain-text agent guide", content: { "text/plain": { schema: { type: "string" } } } } } },
-    "/mcp.json": { get: { operationId: "getDartboardWebMCPManifest", summary: "Get WebMCP tool and resource manifest", responses: { "200": { description: "Read-only WebMCP manifest", content: { "application/json": { schema: { type: "object" } } } } } } } }
+    "/agent-index.json": {
+      get: {
+        operationId: "getDartboardAgentIndex",
+        summary: "Get the Dartboard machine index",
+        responses: { "200": { description: "Machine-readable institution index and freshness metadata", content: { "application/json": { schema: { type: "object" } } } } }
+      }
+    },
+    "/data/dartboard-db.json": {
+      get: {
+        operationId: "getDartboardDatabase",
+        summary: "Get the complete public Dartboard database",
+        responses: { "200": { description: "Institution and correspondence metadata", content: { "application/json": { schema: { type: "object", required: ["schema", "source", "bodies", "ramps"], properties: { schema: { type: "string" }, source: { type: "object" }, bodies: { type: "array", items: { type: "object" } }, ramps: { type: "array", items: { type: "object" } } } } } } } }
+      }
+    },
+    "/llms.txt": {
+      get: {
+        operationId: "getDartboardAgentGuide",
+        summary: "Get the agent guide",
+        responses: { "200": { description: "Plain-text agent guide", content: { "text/plain": { schema: { type: "string" } } } } }
+      }
+    },
+    "/mcp.json": {
+      get: {
+        operationId: "getDartboardWebMCPManifest",
+        summary: "Get WebMCP tool and resource manifest",
+        responses: { "200": { description: "Read-only WebMCP manifest", content: { "application/json": { schema: { type: "object" } } } } }
+      }
+    },
+    "/sitemap.xml": {
+      get: {
+        operationId: "getDartboardSitemap",
+        summary: "Get the Dartboard resource sitemap",
+        responses: { "200": { description: "XML sitemap", content: { "application/xml": { schema: { type: "string" } } } }
+      }
+    }
   }
 };
 const webmcp = {
