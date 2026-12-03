@@ -97,7 +97,7 @@ const agentIndex = {
   generatedAt: db.built,
   catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows, latestEmail: db.source.latestEmail },
   summary: { institutions: db.bodies.length, catalogueRows: db.source.rows, sentEmails: sentEmails, receivedEmails: receivedEmails, institutionEvents: events, institutionSent: institutionSent, institutionReceived: institutionReceived, groups: db.groups },
-  resources: { database: "data/dartboard-db.json", openapi: "openapi.json", llms: "llms.txt", webmcp: "mcp.json" },
+  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "api-spec.json", resourceDirectory: "resources.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
   excluded: db.excluded,
   interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
@@ -139,18 +139,8 @@ const openapi = {
         responses: { "200": { description: "Read-only WebMCP manifest", content: { "application/json": { schema: { type: "object" } } } } }
       }
     },
-    "/sitemap.xml": {
-      get: {
-        operationId: "getDartboardSitemap",
-        summary: "Get the Dartboard resource sitemap",
-        responses: {
-          "200": {
-            description: "XML sitemap",
-            content: { "application/xml": { schema: { type: "string" } } }
-          }
-        }
-      }
-    }
+    "/resources.json": { get: { operationId: "getDartboardResourceDirectory", summary: "Get the machine-readable resource directory", responses: { "200": { description: "JSON resource directory", content: { "application/json": { schema: { type: "object" } } } } } } },
+
   }
 };
 const webmcp = {
@@ -165,7 +155,9 @@ const webmcp = {
   resources: {
     agentIndex: "https://bucklerfamily.estate/dartboard/agent-index.json",
     database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
-    openapi: "https://bucklerfamily.estate/dartboard/openapi.json",
+    apiSpec: "https://bucklerfamily.estate/dartboard/api-spec.json",
+    openapi: "https://bucklerfamily.estate/dartboard/api-spec.json",
+    resourceDirectory: "https://bucklerfamily.estate/dartboard/resources.json",
     llms: "https://bucklerfamily.estate/dartboard/llms.txt"
   },
   tools: [
@@ -178,11 +170,43 @@ const webmcp = {
 };
 await writeFile(join(OUT, "agent-index.json"), JSON.stringify(agentIndex, null, 2) + "\n");
 await writeFile(join(OUT, "openapi.json"), JSON.stringify(openapi, null, 2) + "\n");
+await writeFile(join(OUT, "api-spec.json"), JSON.stringify(openapi, null, 2) + "\n");
 await writeFile(join(OUT, "mcp.json"), JSON.stringify(webmcp, null, 2) + "\n");
-await writeFile(join(OUT, "llms.txt"), ["# Disclosure Dartboard", "", "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "", "## Machine-readable resources", "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json", "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "- OpenAPI: https://bucklerfamily.estate/dartboard/openapi.json", "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json", "- Sitemap: https://bucklerfamily.estate/dartboard/sitemap.xml", "", "## Agent access", "The estate's first-party WebMCP bridge registers search_dartboard_correspondence and get_dartboard_institution in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and OpenAPI document; no remote MCP-over-HTTP transport is claimed.", "", "## Interpretation", "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester's closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect.", "", "## Privacy", "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."].join("\n") + "\n");
-await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://bucklerfamily.estate/dartboard/sitemap.xml\n");
-const sitemapUrls = ["https://bucklerfamily.estate/dartboard/", "https://bucklerfamily.estate/dartboard/agent-index.json", "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "https://bucklerfamily.estate/dartboard/openapi.json", "https://bucklerfamily.estate/dartboard/llms.txt", "https://bucklerfamily.estate/dartboard/mcp.json"];
-const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>').join("\n") + "\n</urlset>\n";
-await writeFile(join(OUT, "sitemap.xml"), sitemap);
+await writeFile(join(OUT, "llms.txt"), [
+  "# Disclosure Dartboard", "",
+  "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "",
+  "## Machine-readable resources",
+  "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json",
+  "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
+  "- OpenAPI specification: https://bucklerfamily.estate/dartboard/api-spec.json",
+
+  "- Machine-readable resource directory: https://bucklerfamily.estate/dartboard/resources.json",
+  "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json",
+   "",
+  "## Agent access",
+  "The estate's first-party WebMCP bridge registers search_dartboard_correspondence, get_dartboard_institution, list_case_public_resources and read_case_public_resource in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and api-spec.json; no remote MCP-over-HTTP transport is claimed.", "",
+  "## Interpretation",
+  "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester's closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect.", "",
+  "## Privacy",
+  "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."
+].join("\n") + "\n");
+await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n");
+const resourceDirectory = {
+  schema: "cedwyn-resource-directory/1.0",
+  title: "Disclosure Dartboard machine-readable resources",
+  generatedAt: db.built,
+  baseUrl: "https://bucklerfamily.estate/dartboard/",
+  readOnly: true,
+  resources: [
+    { path: "agent-index.json", type: "application/json", description: "Institution index, freshness and counts" },
+    { path: "data/dartboard-db.json", type: "application/json", description: "Complete public correspondence metadata" },
+    { path: "api-spec.json", type: "application/json", description: "OpenAPI 3.1 read-only API specification" },
+    { path: "mcp.json", type: "application/json", description: "WebMCP tool and resource manifest" },
+    { path: "llms.txt", type: "text/plain", description: "Agent instructions and interpretation cautions" },
+    { path: "index.html", type: "text/html", description: "Human-readable interactive Dartboard" }
+  ],
+  privacy: "Metadata only; no email bodies, private addresses, attachment contents or mailbox credentials."
+};
+await writeFile(join(OUT, "resources.json"), JSON.stringify(resourceDirectory, null, 2) + "\n");
 const size = (await stat(join(OUT, "data/dartboard-db.json"))).size;
 console.log("[dartboard] " + cat.from + ": " + rows.length + " catalogue rows (" + appended + " from appends) → " + db.bodies.length + " bodies, " + events + " institution events (" + sentEmails + " unique sent / " + receivedEmails + " unique received), latest email " + db.source.latestEmail + ", " + (size / 1024).toFixed(0) + " KB → site/");

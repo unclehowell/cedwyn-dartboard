@@ -1,8 +1,20 @@
+## [1.0.5] - 2026-12-03
+
+### Added
+- Publish an alternate OpenAPI document at `api-spec.json` and a JSON resource directory at `resources.json` as a stable HTTP-agent endpoint.
+- Add the new paths to the machine index, WebMCP manifest, LLM guide, page links and release validation.
+
+### Fixed
+- Verify every agent-facing file exists and every JSON resource parses before release, rather than relying on a successful page build alone.
+
+### Safeguards
+- Read-only, metadata-only publication remains unchanged. No private email addresses, message bodies, attachment contents or mailbox credentials are exposed.
+
 ## [1.0.4] - 2026-12-03
 
 ### Updated
 - Thread-level audit adds 38 previously omitted messages (EV-2466–EV-2503): 15 received and 23 sent across 24 Great House Farm correspondence threads.
-- The combined backfill across append parts 26–32 now contains 49 received and 38 sent messages (87 additions in total).
+- The targeted backfill across append parts 28–32 contains 49 received and 38 sent messages (87 additions in total).
 - Include earlier preservation-notice responses from Landmark Chambers, Archaeology Data Service and the University of Warwick Modern Records Centre; ITV Wales and National Library of Wales replies; Vale Council's confirmation that the scrutiny request would be reopened; and related delivery-failure notices.
 - Record resumed correspondence to the Cabinet Office, Victorian Society, BT Archives, Arts Council, Vale Council, Heneb, MP, MoJ, GLD, DCMS, Cardiff County Court, ITV and Cotswold Archaeology.
 - Add four self-directed research emails to the central catalogue with no institution association; they remain off the institution board.

@@ -2,7 +2,7 @@
 
 **Live:** https://bucklerfamily.estate/dartboard/.
 
-## How it works (v1.0.4, 3 Dec 2026)
+## How it works (v1.0.5, 3 Dec 2026)
 
 ```
 Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/records/emails)
@@ -19,7 +19,7 @@ Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/r
 - `scripts/dartboard-db.test.mjs` — `npm run test:site`.
 - `site-src/` — the page. `npm run build:site` builds `site/` (set `CATALOGUE_DIR` to use a local catalogue checkout).
 - A merge to `main` is picked up by the estate's `split-repo-watch`, which rebuilds the site. Releases are tagged `v<.version>` with the built site and its database attached.
-- Public agent resources: `/dartboard/agent-index.json`, `/dartboard/data/dartboard-db.json`, `/dartboard/openapi.json`, `/dartboard/llms.txt`, `/dartboard/mcp.json` and `/dartboard/sitemap.xml`. The estate WebMCP bridge registers read-only Dartboard search and institution-timeline tools in supporting browsers; static JSON/OpenAPI fetch is the HTTP-agent fallback. No remote MCP-over-HTTP endpoint is claimed.
+- Public agent resources: `/dartboard/agent-index.json`, `/dartboard/data/dartboard-db.json`, `/dartboard/api-spec.json`, `/dartboard/resources.json`, `/dartboard/llms.txt` and `/dartboard/mcp.json`. The estate WebMCP bridge registers read-only Dartboard search and institution-timeline tools in supporting browsers; static JSON/OpenAPI fetch is the HTTP-agent fallback. No remote MCP-over-HTTP endpoint is claimed.
 
 The TanStack app under `src/` is the earlier version (still the source of the legacy `dartboard` Worker); it is kept for its research panels and is no longer the public page.
 
