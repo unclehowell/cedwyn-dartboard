@@ -143,7 +143,12 @@ const openapi = {
       get: {
         operationId: "getDartboardSitemap",
         summary: "Get the Dartboard resource sitemap",
-        responses: { "200": { description: "XML sitemap", content: { "application/xml": { schema: { type: "string" } } } }
+        responses: {
+          "200": {
+            description: "XML sitemap",
+            content: { "application/xml": { schema: { type: "string" } } }
+          }
+        }
       }
     }
   }
