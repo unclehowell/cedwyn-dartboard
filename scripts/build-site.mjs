@@ -171,6 +171,7 @@ const webmcp = {
   tools: [
     { name: "search_dartboard_correspondence", readOnly: true, inputSchema: { type: "object", properties: { q: { type: "string" }, institution: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 } }, required: ["q"], additionalProperties: false }, description: "Search public correspondence metadata by subject, institution, reference or date." },
     { name: "get_dartboard_institution", readOnly: true, inputSchema: { type: "object", properties: { name: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 200 } }, required: ["name"], additionalProperties: false }, description: "Read an institution's public correspondence timeline, counts, escalation ramps and metadata." },
+    { name: "list_case_public_resources", readOnly: true, inputSchema: { type: "object", properties: { section: { type: "string" } }, additionalProperties: false }, description: "List the machine-readable resources available for the current section or whole estate site, including Dartboard data and API documents." },
     { name: "read_case_public_resource", readOnly: true, inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"], additionalProperties: false }, description: "Fetch a public same-origin JSON or text resource." }
   ],
   privacy: "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."
