@@ -89,7 +89,7 @@ const agentIndex = {
   title: "Disclosure Dartboard — Great House Farm / Tŷ Mawr",
   description: "Public, read-only correspondence and escalation metadata by institution. Email bodies and private addresses are not published.",
   generatedAt: db.built,
-  catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows + appended, latestEmail: db.source.latestEmail },
+  catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows, latestEmail: db.source.latestEmail },
   summary: { institutions: db.bodies.length, events: events, sent: sent, received: received, groups: db.groups },
   resources: { database: "data/dartboard-db.json", openapi: "openapi.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
