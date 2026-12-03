@@ -13,7 +13,7 @@ on:
       - 'data/core/records/emails/index-append-27.json'
       - 'data/core/records/emails/index-append-28.json'
       - 'data/core/records/emails/index-append-29.json'
-      - 'data/core/records/emails/index-append-30.json'
+      - 'data/core/records/emails/index-append-31.json'
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
@@ -31,15 +31,15 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - name: Require the current catalogue append parts 26–30
+      - name: Require the current catalogue append parts 26–31
         run: |
           set -euo pipefail
           curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-26.json -o /tmp/email-26.json
           curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-27.json -o /tmp/email-27.json
           curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-28.json -o /tmp/email-28.json
           curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-29.json -o /tmp/email-29.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-30.json -o /tmp/email-30.json
-          node -e "const expected={26:181,27:181,28:14,29:10,30:17}; for (const [n,count] of Object.entries(expected)) { const x=require('/tmp/email-'+n+'.json'); if (!Array.isArray(x.records) || x.records.length !== count) throw new Error('append '+n+' expected '+count+' rows'); }"
+          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-31.json -o /tmp/email-30.json
+          node -e "const expected={26:181,27:181,28:14,29:10,30:17,31:8}; for (const [n,count] of Object.entries(expected)) { const x=require('/tmp/email-'+n+'.json'); if (!Array.isArray(x.records) || x.records.length !== count) throw new Error('append '+n+' expected '+count+' rows'); }"
       - name: Version and tag
         id: v
         run: |
