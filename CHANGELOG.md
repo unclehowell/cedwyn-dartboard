@@ -1,3 +1,20 @@
+## [1.0.2] - 2026-12-03
+
+### Updated
+- Backfill 26 newly received messages (EV-2417–EV-2430 and EV-2441–EV-2452) dated 1–3 December 2026 and 15 sent enquiries/supplements (EV-2431–EV-2440 and EV-2453–EV-2457) dated 1–2 December into the central master catalogue.
+- Add the corresponding institutions to the Dartboard register, with NPCC's limited designated-function FOIA scope and unconfirmed Data Unit Wales status kept explicit.
+- Rebuild from append parts 26–30 so all 41 newly reconciled messages appear on the board without duplicating prior messages.
+
+### Added
+- Public machine-readable agent index at `/dartboard/agent-index.json`.
+- Read-only static JSON API at `/dartboard/data/dartboard-db.json`, documented by `/dartboard/openapi.json`.
+- `/dartboard/llms.txt` and a WebMCP resource manifest at `/dartboard/mcp.json`.
+- Central WebMCP search/read tools for Dartboard correspondence and institution timelines.
+
+### Safeguards
+- Agent access is read-only. No mailbox credentials, private email addresses, message bodies or attachment contents are exposed.
+- Snapshot, interpretation and legal-regime cautions remain visible; an acknowledgement is not treated as a substantive answer.
+
 ## [1.0.1] - 2026-12-01
 
 ### Fixed
