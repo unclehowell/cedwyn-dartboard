@@ -1,6 +1,6 @@
 # Dartboard
 
-**Live:** https://bucklerfamily.estate/dartboard/ (dartboard.bucklerfamily.estate redirects there).
+**Live:** https://bucklerfamily.estate/dartboard/.
 
 ## How it works (v1.0.3, 3 Dec 2026)
 
