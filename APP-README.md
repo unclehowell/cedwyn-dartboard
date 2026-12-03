@@ -18,7 +18,6 @@ Public read-only machine resources:
 - `/dartboard/data/dartboard-db.json` — full public Dartboard data
 - `/dartboard/api-spec.json` — static read-only OpenAPI API contract
 - `/dartboard/resources.json` — machine-readable resource directory
-- `/dartboard/openapi.json` — compatibility path
 - `/dartboard/llms.txt` — agent guide and interpretation cautions
 - `/dartboard/mcp.json` — WebMCP resource manifest
 
