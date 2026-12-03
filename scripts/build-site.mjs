@@ -82,17 +82,23 @@ await cp(join(ROOT, "site-src"), OUT, { recursive: true });
 await cp(join(ROOT, "scripts/dartboard-db.mjs"), join(OUT, "dartboard-db.js"));
 await writeFile(join(OUT, "data/dartboard-db.json"), JSON.stringify(db));
 const events = db.bodies.reduce((n, b) => n + b.events.length, 0);
-const sent = db.bodies.reduce((n, b) => n + b.sent, 0);
-const received = db.bodies.reduce((n, b) => n + b.recv, 0);
+const institutionSent = db.bodies.reduce((n, b) => n + b.sent, 0);
+const institutionReceived = db.bodies.reduce((n, b) => n + b.recv, 0);
+const uniqueRows = new Map();
+for (const row of rows) { const key = row[10] || row[0]; if (!uniqueRows.has(key)) uniqueRows.set(key, row); }
+const uniqueEmails = [...uniqueRows.values()].filter((row) => row[1] >= "2025-01-01" && row[1] <= "2027-12-31");
+const sentEmails = uniqueEmails.filter((row) => row[2] === "s").length;
+const receivedEmails = uniqueEmails.filter((row) => row[2] === "r").length;
 const agentIndex = {
   schema: "dartboard-agent-index/1.0.0",
   title: "Disclosure Dartboard — Great House Farm / Tŷ Mawr",
   description: "Public, read-only correspondence and escalation metadata by institution. Email bodies and private addresses are not published.",
   generatedAt: db.built,
   catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows, latestEmail: db.source.latestEmail },
-  summary: { institutions: db.bodies.length, events: events, sent: sent, received: received, groups: db.groups },
+  summary: { institutions: db.bodies.length, catalogueRows: db.source.rows, sentEmails: sentEmails, receivedEmails: receivedEmails, institutionEvents: events, institutionSent: institutionSent, institutionReceived: institutionReceived, groups: db.groups },
   resources: { database: "data/dartboard-db.json", openapi: "openapi.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
+  excluded: db.excluded,
   interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
 };
 const openapi = {
@@ -110,4 +116,4 @@ await writeFile(join(OUT, "openapi.json"), JSON.stringify(openapi, null, 2) + "\
 await writeFile(join(OUT, "mcp.json"), JSON.stringify(webmcp, null, 2) + "\n");
 await writeFile(join(OUT, "llms.txt"), ["# Disclosure Dartboard", "", "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "", "## Machine-readable resources", "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json", "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "- OpenAPI: https://bucklerfamily.estate/dartboard/openapi.json", "- WebMCP resource manifest: https://bucklerfamily.estate/dartboard/mcp.json", "", "## Agent access", "The central BucklerFamily.estate WebMCP bridge exposes search_dartboard_correspondence and get_dartboard_institution. Read-only fallback: fetch the JSON resources above.", "", "## Interpretation", "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester’s closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect."].join("\n") + "\n");
 const size = (await stat(join(OUT, "data/dartboard-db.json"))).size;
-console.log("[dartboard] " + cat.from + ": " + rows.length + " catalogue rows (" + appended + " from appends) → " + db.bodies.length + " bodies, " + events + " ramp events (" + sent + " sent / " + received + " received), latest email " + db.source.latestEmail + ", " + (size / 1024).toFixed(0) + " KB → site/");
+console.log("[dartboard] " + cat.from + ": " + rows.length + " catalogue rows (" + appended + " from appends) → " + db.bodies.length + " bodies, " + events + " institution events (" + sentEmails + " unique sent / " + receivedEmails + " unique received), latest email " + db.source.latestEmail + ", " + (size / 1024).toFixed(0) + " KB → site/");
