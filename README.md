@@ -2,7 +2,7 @@
 
 **Live:** https://bucklerfamily.estate/dartboard/.
 
-## How it works (v1.0.3, 3 Dec 2026)
+## How it works (v1.0.4, 3 Dec 2026)
 
 ```
 Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/records/emails)

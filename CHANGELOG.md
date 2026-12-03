@@ -1,3 +1,20 @@
+## [1.0.4] - 2026-12-03
+
+### Updated
+- Thread-level audit adds 38 previously omitted messages (EV-2466–EV-2503): 15 received and 23 sent across 24 Great House Farm correspondence threads.
+- The combined backfill across append parts 26–32 now contains 49 received and 38 sent messages (87 additions in total).
+- Include earlier preservation-notice responses from Landmark Chambers, Archaeology Data Service and the University of Warwick Modern Records Centre; ITV Wales and National Library of Wales replies; Vale Council's confirmation that the scrutiny request would be reopened; and related delivery-failure notices.
+- Record resumed correspondence to the Cabinet Office, Victorian Society, BT Archives, Arts Council, Vale Council, Heneb, MP, MoJ, GLD, DCMS, Cardiff County Court, ITV and Cotswold Archaeology.
+- Add four self-directed research emails to the central catalogue with no institution association; they remain off the institution board.
+
+### Added
+- Institution register entries for DCMS, Falcon Chambers, Hudson Sandler, Landmark Chambers and the University of Warwick Modern Records Centre.
+
+### Safeguards
+- Master catalogue remains authoritative; public board remains a generated view.
+- Metadata only. No private addresses, message bodies or attachment contents are published.
+- Machine resources remain read-only.
+
 ## [1.0.3] - 2026-12-03
 
 ### Updated
