@@ -3,7 +3,20 @@
   "aliases": {
     "Cardiff Council": "City of Cardiff Council",
     "Transport for Wales": "Welsh Government / Cadw",
-    "Loosemores (successor to John Loosemore & Co.)": "Hugh James (successor to John Loosemore & Co.)"
+    "Loosemores (successor to John Loosemore & Co.)": "Hugh James (successor to John Loosemore & Co.)",
+    "Amgueddfa Cymru — Museum Wales": "Amgueddfa Cymru - Museum Wales",
+    "Cabinet Office": "Prime Minister's Office / Cabinet Office",
+    "Cadw / Transport for Wales": "Welsh Government / Cadw",
+    "Government Legal Department — Bona Vacantia Division": "Government Legal Department (Bona Vacantia)",
+    "Local Government Association": "Local Government Association / WLGA",
+    "National Police Chiefs’ Council": "National Police Chiefs' Council",
+    "Office of Stephen Doughty MP": "Member of Parliament",
+    "Parapet PR": "Press (urban-oasis feature)",
+    "Report Fraud": "City of London Police (national reporting centre)",
+    "Welsh Government": "Welsh Government / Cadw",
+    "WhatDoTheyKnow — Local Government Data Unit Wales": "Local Government Data Unit - Wales",
+    "WhatDoTheyKnow — MHCLG": "Ministry of Housing, Communities and Local Government",
+    "WhatDoTheyKnow — Royal Commission on the Ancient and Historical Monuments of Wales": "RCAHMW (Royal Commission)"
   },
   "subject_rules": [
     {
