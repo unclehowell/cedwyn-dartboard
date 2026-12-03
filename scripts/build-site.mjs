@@ -64,6 +64,7 @@ for (const a of cat.appends)
   for (const r of a.records || [])
     if (!have.has(r[10] || r[0])) { rows.push(r); have.add(r[10] || r[0]); appended++; }
 const updated = [cat.index.updated, ...cat.appends.map((a) => a.updated)].filter(Boolean).sort().pop() || null;
+const version = (await readFile(join(ROOT, ".version"), "utf8")).trim();
 
 const cfg = JSON.parse(await readFile(join(ROOT, "config/institutions.json"), "utf8"));
 const db = buildDb(rows, cfg, {
@@ -103,17 +104,84 @@ const agentIndex = {
 };
 const openapi = {
   openapi: "3.1.0",
-  info: { title: "Disclosure Dartboard read-only API", version: "1.0.2", description: "Static JSON resources generated from the public email metadata catalogue. No write operations are exposed." },
+  info: {
+    title: "Disclosure Dartboard read-only API",
+    version,
+    description: "Static JSON resources generated from the public email metadata catalogue. All operations are read-only."
+  },
   servers: [{ url: "https://bucklerfamily.estate/dartboard" }],
   paths: {
-    "/agent-index.json": { get: { operationId: "getDartboardAgentIndex", summary: "Get the Dartboard machine index", responses: { "200": { description: "Machine-readable index", content: { "application/json": { schema: { type: "object" } } } } } } },
-    "/data/dartboard-db.json": { get: { operationId: "getDartboardDatabase", summary: "Get the complete public Dartboard database", responses: { "200": { description: "Institution and correspondence metadata", content: { "application/json": { schema: { type: "object", required: ["schema", "source", "bodies", "ramps"], properties: { schema: { type: "string" }, source: { type: "object" }, bodies: { type: "array", items: { type: "object" } }, ramps: { type: "array", items: { type: "object" } } } } } } } } } }
+    "/agent-index.json": {
+      get: {
+        operationId: "getDartboardAgentIndex",
+        summary: "Get the Dartboard machine index",
+        responses: { "200": { description: "Machine-readable institution index and freshness metadata", content: { "application/json": { schema: { type: "object" } } } } }
+      }
+    },
+    "/data/dartboard-db.json": {
+      get: {
+        operationId: "getDartboardDatabase",
+        summary: "Get the complete public Dartboard database",
+        responses: { "200": { description: "Institution and correspondence metadata", content: { "application/json": { schema: { type: "object", required: ["schema", "source", "bodies", "ramps"], properties: { schema: { type: "string" }, source: { type: "object" }, bodies: { type: "array", items: { type: "object" } }, ramps: { type: "array", items: { type: "object" } } } } } } } }
+      }
+    },
+    "/llms.txt": {
+      get: {
+        operationId: "getDartboardAgentGuide",
+        summary: "Get the agent guide",
+        responses: { "200": { description: "Plain-text agent guide", content: { "text/plain": { schema: { type: "string" } } } } }
+      }
+    },
+    "/mcp.json": {
+      get: {
+        operationId: "getDartboardWebMCPManifest",
+        summary: "Get WebMCP tool and resource manifest",
+        responses: { "200": { description: "Read-only WebMCP manifest", content: { "application/json": { schema: { type: "object" } } } } }
+      }
+    },
+    "/sitemap.xml": {
+      get: {
+        operationId: "getDartboardSitemap",
+        summary: "Get the Dartboard resource sitemap",
+        responses: {
+          "200": {
+            description: "XML sitemap",
+            content: { "application/xml": { schema: { type: "string" } } }
+          }
+        }
+      }
+    }
   }
 };
-const webmcp = { schema: "cedwyn-webmcp-resource/1.0", name: "Disclosure Dartboard", host: "https://bucklerfamily.estate/", readOnly: true, database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", agentIndex: "https://bucklerfamily.estate/dartboard/agent-index.json", tools: [{ name: "search_dartboard_correspondence", description: "Search public correspondence metadata by subject, institution, reference or date." }, { name: "get_dartboard_institution", description: "Read an institution’s public correspondence timeline and escalation metadata." }, { name: "read_case_public_resource", description: "Read the published Dartboard agent index, API schema or database." }], notes: ["WebMCP tools are registered by the site’s first-party agent-tools.js on browsers that expose document.modelContext.", "Fallback agents can fetch the static JSON resources directly.", "No email body, private address, attachment content or mailbox credential is exposed."] };
+const webmcp = {
+  schema: "cedwyn-webmcp-resource/1.1",
+  name: "Disclosure Dartboard",
+  version,
+  host: "https://bucklerfamily.estate/",
+  page: "https://bucklerfamily.estate/dartboard/",
+  readOnly: true,
+  transport: "Browser WebMCP via document.modelContext, registered by the estate's first-party agent-tools.js; static HTTP JSON resources are the fallback. This is not a standalone remote MCP-over-HTTP endpoint.",
+  bridge: "https://bucklerfamily.estate/_cedwyn/agent-tools.js",
+  resources: {
+    agentIndex: "https://bucklerfamily.estate/dartboard/agent-index.json",
+    database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
+    openapi: "https://bucklerfamily.estate/dartboard/openapi.json",
+    llms: "https://bucklerfamily.estate/dartboard/llms.txt"
+  },
+  tools: [
+    { name: "search_dartboard_correspondence", readOnly: true, inputSchema: { type: "object", properties: { q: { type: "string" }, institution: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 50 } }, required: ["q"], additionalProperties: false }, description: "Search public correspondence metadata by subject, institution, reference or date." },
+    { name: "get_dartboard_institution", readOnly: true, inputSchema: { type: "object", properties: { name: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 200 } }, required: ["name"], additionalProperties: false }, description: "Read an institution's public correspondence timeline, counts, escalation ramps and metadata." },
+    { name: "read_case_public_resource", readOnly: true, inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"], additionalProperties: false }, description: "Fetch a public same-origin JSON or text resource." }
+  ],
+  privacy: "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."
+};
 await writeFile(join(OUT, "agent-index.json"), JSON.stringify(agentIndex, null, 2) + "\n");
 await writeFile(join(OUT, "openapi.json"), JSON.stringify(openapi, null, 2) + "\n");
 await writeFile(join(OUT, "mcp.json"), JSON.stringify(webmcp, null, 2) + "\n");
-await writeFile(join(OUT, "llms.txt"), ["# Disclosure Dartboard", "", "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "", "## Machine-readable resources", "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json", "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "- OpenAPI: https://bucklerfamily.estate/dartboard/openapi.json", "- WebMCP resource manifest: https://bucklerfamily.estate/dartboard/mcp.json", "", "## Agent access", "The central BucklerFamily.estate WebMCP bridge exposes search_dartboard_correspondence and get_dartboard_institution. Read-only fallback: fetch the JSON resources above.", "", "## Interpretation", "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester’s closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect."].join("\n") + "\n");
+await writeFile(join(OUT, "llms.txt"), ["# Disclosure Dartboard", "", "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "", "## Machine-readable resources", "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json", "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "- OpenAPI: https://bucklerfamily.estate/dartboard/openapi.json", "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json", "- Sitemap: https://bucklerfamily.estate/dartboard/sitemap.xml", "", "## Agent access", "The estate's first-party WebMCP bridge registers search_dartboard_correspondence and get_dartboard_institution in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and OpenAPI document; no remote MCP-over-HTTP transport is claimed.", "", "## Interpretation", "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester's closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect.", "", "## Privacy", "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."].join("\n") + "\n");
+await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://bucklerfamily.estate/dartboard/sitemap.xml\n");
+const sitemapUrls = ["https://bucklerfamily.estate/dartboard/", "https://bucklerfamily.estate/dartboard/agent-index.json", "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "https://bucklerfamily.estate/dartboard/openapi.json", "https://bucklerfamily.estate/dartboard/llms.txt", "https://bucklerfamily.estate/dartboard/mcp.json"];
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>').join("\n") + "\n</urlset>\n";
+await writeFile(join(OUT, "sitemap.xml"), sitemap);
 const size = (await stat(join(OUT, "data/dartboard-db.json"))).size;
 console.log("[dartboard] " + cat.from + ": " + rows.length + " catalogue rows (" + appended + " from appends) → " + db.bodies.length + " bodies, " + events + " institution events (" + sentEmails + " unique sent / " + receivedEmails + " unique received), latest email " + db.source.latestEmail + ", " + (size / 1024).toFixed(0) + " KB → site/");

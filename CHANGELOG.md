@@ -1,3 +1,23 @@
+## [1.0.3] - 2026-12-03
+
+### Updated
+- Backfill eight additional received emails (EV-2458–EV-2465) after reconciling the Gmail inbox against the central master index and append parts 26–30.
+- The public board now includes 34 newly received and 15 sent messages across append parts 26–31 (49 additions in total), without exposing message bodies, private addresses or attachment contents.
+- Release checks now require and validate append part 31 before building.
+
+### Added
+- Explicit agent-facing WebMCP manifest with tool input schemas, read-only flags, bridge URL and transport limitation.
+- OpenAPI coverage for the JSON database, agent index, LLM guide and WebMCP manifest.
+- App-level robots.txt and sitemap.xml, plus visible machine-readable links on the page.
+
+### Fixed
+- Version in the generated OpenAPI document follows the release version rather than remaining hard-coded.
+- Clarify that WebMCP is registered by the estate's first-party browser bridge; no remote MCP-over-HTTP server is claimed.
+
+### Safeguards
+- The central email catalogue remains authoritative; the Dartboard remains a generated view.
+- Agent access remains read-only and metadata-only.
+
 ## [1.0.2] - 2026-12-03
 
 ### Updated
