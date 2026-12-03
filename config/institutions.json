@@ -16,7 +16,10 @@
     "Welsh Government": "Welsh Government / Cadw",
     "WhatDoTheyKnow — Local Government Data Unit Wales": "Local Government Data Unit - Wales",
     "WhatDoTheyKnow — MHCLG": "Ministry of Housing, Communities and Local Government",
-    "WhatDoTheyKnow — Royal Commission on the Ancient and Historical Monuments of Wales": "RCAHMW (Royal Commission)"
+    "WhatDoTheyKnow — Royal Commission on the Ancient and Historical Monuments of Wales": "RCAHMW (Royal Commission)",
+    "DCMS": "Department for Culture, Media and Sport",
+    "Modern Records Centre": "University of Warwick / Modern Records Centre",
+    "MRC Archive": "University of Warwick / Modern Records Centre"
   },
   "subject_rules": [
     {
@@ -689,6 +692,36 @@
       "short": "Control Risks",
       "type": "private",
       "group": "Companies and firms"
+    },
+    {
+      "name": "Department for Culture, Media and Sport",
+      "short": "DCMS",
+      "type": "public",
+      "group": "Central government"
+    },
+    {
+      "name": "Falcon Chambers",
+      "short": "Falcon Chambers",
+      "type": "private",
+      "group": "Justice"
+    },
+    {
+      "name": "Hudson Sandler",
+      "short": "Hudson Sandler",
+      "type": "private",
+      "group": "Companies and firms"
+    },
+    {
+      "name": "Landmark Chambers",
+      "short": "Landmark Chambers",
+      "type": "private",
+      "group": "Justice"
+    },
+    {
+      "name": "University of Warwick / Modern Records Centre",
+      "short": "Warwick MRC",
+      "type": "public",
+      "group": "Archives and heritage"
     }
   ]
 }
