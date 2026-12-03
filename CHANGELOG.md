@@ -1,7 +1,7 @@
 ## [1.0.5] - 2026-12-03
 
 ### Added
-- Publish an alternate OpenAPI document at `api-spec.json` and a JSON agent resource directory at `agent-sitemap.json`, alongside the conventional `openapi.json` and `sitemap.xml` paths.
+- Publish an alternate OpenAPI document at `api-spec.json` and a JSON resource directory at `resources.json`, alongside the compatibility `openapi.json` path.
 - Add the new paths to the machine index, WebMCP manifest, LLM guide, page links and release validation.
 
 ### Fixed
