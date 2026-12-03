@@ -81,6 +81,33 @@ await cp(join(ROOT, "site-src"), OUT, { recursive: true });
 // the browser uses the same status rules as the build and the tests
 await cp(join(ROOT, "scripts/dartboard-db.mjs"), join(OUT, "dartboard-db.js"));
 await writeFile(join(OUT, "data/dartboard-db.json"), JSON.stringify(db));
-const size = (await stat(join(OUT, "data/dartboard-db.json"))).size;
 const events = db.bodies.reduce((n, b) => n + b.events.length, 0);
-console.log(`[dartboard] ${cat.from}: ${rows.length} catalogue rows (${appended} from appends) → ${db.bodies.length} bodies, ${events} ramp events, latest email ${db.source.latestEmail}, ${(size / 1024).toFixed(0)} KB → site/`);
+const sent = db.bodies.reduce((n, b) => n + b.sent, 0);
+const received = db.bodies.reduce((n, b) => n + b.recv, 0);
+const agentIndex = {
+  schema: "dartboard-agent-index/1.0.0",
+  title: "Disclosure Dartboard — Great House Farm / Tŷ Mawr",
+  description: "Public, read-only correspondence and escalation metadata by institution. Email bodies and private addresses are not published.",
+  generatedAt: db.built,
+  catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows + appended, latestEmail: db.source.latestEmail },
+  summary: { institutions: db.bodies.length, events: events, sent: sent, received: received, groups: db.groups },
+  resources: { database: "data/dartboard-db.json", openapi: "openapi.json", llms: "llms.txt", webmcp: "mcp.json" },
+  institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
+  interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
+};
+const openapi = {
+  openapi: "3.1.0",
+  info: { title: "Disclosure Dartboard read-only API", version: "1.0.2", description: "Static JSON resources generated from the public email metadata catalogue. No write operations are exposed." },
+  servers: [{ url: "https://bucklerfamily.estate/dartboard" }],
+  paths: {
+    "/agent-index.json": { get: { operationId: "getDartboardAgentIndex", summary: "Get the Dartboard machine index", responses: { "200": { description: "Machine-readable index", content: { "application/json": { schema: { type: "object" } } } } } } },
+    "/data/dartboard-db.json": { get: { operationId: "getDartboardDatabase", summary: "Get the complete public Dartboard database", responses: { "200": { description: "Institution and correspondence metadata", content: { "application/json": { schema: { type: "object", required: ["schema", "source", "bodies", "ramps"], properties: { schema: { type: "string" }, source: { type: "object" }, bodies: { type: "array", items: { type: "object" } }, ramps: { type: "array", items: { type: "object" } } } } } } } } } }
+  }
+};
+const webmcp = { schema: "cedwyn-webmcp-resource/1.0", name: "Disclosure Dartboard", host: "https://bucklerfamily.estate/", readOnly: true, database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", agentIndex: "https://bucklerfamily.estate/dartboard/agent-index.json", tools: [{ name: "search_dartboard_correspondence", description: "Search public correspondence metadata by subject, institution, reference or date." }, { name: "get_dartboard_institution", description: "Read an institution’s public correspondence timeline and escalation metadata." }, { name: "read_case_public_resource", description: "Read the published Dartboard agent index, API schema or database." }], notes: ["WebMCP tools are registered by the site’s first-party agent-tools.js on browsers that expose document.modelContext.", "Fallback agents can fetch the static JSON resources directly.", "No email body, private address, attachment content or mailbox credential is exposed."] };
+await writeFile(join(OUT, "agent-index.json"), JSON.stringify(agentIndex, null, 2) + "\n");
+await writeFile(join(OUT, "openapi.json"), JSON.stringify(openapi, null, 2) + "\n");
+await writeFile(join(OUT, "mcp.json"), JSON.stringify(webmcp, null, 2) + "\n");
+await writeFile(join(OUT, "llms.txt"), ["# Disclosure Dartboard", "", "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "", "## Machine-readable resources", "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json", "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "- OpenAPI: https://bucklerfamily.estate/dartboard/openapi.json", "- WebMCP resource manifest: https://bucklerfamily.estate/dartboard/mcp.json", "", "## Agent access", "The central BucklerFamily.estate WebMCP bridge exposes search_dartboard_correspondence and get_dartboard_institution. Read-only fallback: fetch the JSON resources above.", "", "## Interpretation", "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester’s closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect."].join("\n") + "\n");
+const size = (await stat(join(OUT, "data/dartboard-db.json"))).size;
+console.log("[dartboard] " + cat.from + ": " + rows.length + " catalogue rows (" + appended + " from appends) → " + db.bodies.length + " bodies, " + events + " ramp events (" + sent + " sent / " + received + " received), latest email " + db.source.latestEmail + ", " + (size / 1024).toFixed(0) + " KB → site/");
