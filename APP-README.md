@@ -17,12 +17,12 @@ Public read-only machine resources:
 - `/dartboard/agent-index.json` — freshness, totals and institution register
 - `/dartboard/data/dartboard-db.json` — full public Dartboard data
 - `/dartboard/api-spec.json` — static read-only OpenAPI API contract
-- `/dartboard/agent-sitemap.json` — machine-readable resource directory
+- `/dartboard/resources.json` — machine-readable resource directory
 - `/dartboard/openapi.json` — compatibility path
 - `/dartboard/llms.txt` — agent guide and interpretation cautions
 - `/dartboard/mcp.json` — WebMCP resource manifest
 
-The estate's WebMCP bridge registers `search_dartboard_correspondence`, `get_dartboard_institution`, `list_case_public_resources` and `read_case_public_resource`. These are read-only; HTTP agents can use `api-spec.json`, `agent-index.json`, `agent-sitemap.json` and the database directly. The central master catalogue remains authoritative; the Dartboard database is a generated view.
+The estate's WebMCP bridge registers `search_dartboard_correspondence`, `get_dartboard_institution`, `list_case_public_resources` and `read_case_public_resource`. These are read-only; HTTP agents can use `api-spec.json`, `agent-index.json`, `resources.json` and the database directly. The central master catalogue remains authoritative; the Dartboard database is a generated view.
 
 ## Data
 
