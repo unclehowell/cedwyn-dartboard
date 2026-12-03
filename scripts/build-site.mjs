@@ -97,7 +97,7 @@ const agentIndex = {
   generatedAt: db.built,
   catalogue: { repository: "unclehowell/bucklerfamily-estate", updated: db.source.updated, rows: db.source.rows, latestEmail: db.source.latestEmail },
   summary: { institutions: db.bodies.length, catalogueRows: db.source.rows, sentEmails: sentEmails, receivedEmails: receivedEmails, institutionEvents: events, institutionSent: institutionSent, institutionReceived: institutionReceived, groups: db.groups },
-  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapiAlias: "openapi.json", agentSitemap: "agent-sitemap.json", llms: "llms.txt", webmcp: "mcp.json" },
+  resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "openapi.json", agentSitemap: "agent-sitemap.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
   excluded: db.excluded,
   interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
@@ -167,7 +167,7 @@ const webmcp = {
     agentIndex: "https://bucklerfamily.estate/dartboard/agent-index.json",
     database: "https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
     apiSpec: "https://bucklerfamily.estate/dartboard/api-spec.json",
-    openapiAlias: "https://bucklerfamily.estate/dartboard/openapi.json",
+    openapi: "https://bucklerfamily.estate/dartboard/openapi.json",
     agentSitemap: "https://bucklerfamily.estate/dartboard/agent-sitemap.json",
     llms: "https://bucklerfamily.estate/dartboard/llms.txt"
   },
@@ -183,7 +183,24 @@ await writeFile(join(OUT, "agent-index.json"), JSON.stringify(agentIndex, null, 
 await writeFile(join(OUT, "openapi.json"), JSON.stringify(openapi, null, 2) + "\n");
 await writeFile(join(OUT, "api-spec.json"), JSON.stringify(openapi, null, 2) + "\n");
 await writeFile(join(OUT, "mcp.json"), JSON.stringify(webmcp, null, 2) + "\n");
-await writeFile(join(OUT, "llms.txt"), ["# Disclosure Dartboard", "", "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "", "## Machine-readable resources", "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json", "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "- OpenAPI: https://bucklerfamily.estate/dartboard/openapi.json", "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json", "- Sitemap: https://bucklerfamily.estate/dartboard/sitemap.xml", "", "## Agent access", "The estate's first-party WebMCP bridge registers search_dartboard_correspondence and get_dartboard_institution in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and OpenAPI document; no remote MCP-over-HTTP transport is claimed.", "", "## Interpretation", "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester's closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect.", "", "## Privacy", "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."].join("\n") + "\n");
+await writeFile(join(OUT, "llms.txt"), [
+  "# Disclosure Dartboard", "",
+  "Public, read-only metadata about correspondence concerning Great House Farm (Tŷ Mawr), Llandough.", "",
+  "## Machine-readable resources",
+  "- Agent index: https://bucklerfamily.estate/dartboard/agent-index.json",
+  "- Full database: https://bucklerfamily.estate/dartboard/data/dartboard-db.json",
+  "- OpenAPI specification: https://bucklerfamily.estate/dartboard/api-spec.json",
+  "- OpenAPI compatibility path: https://bucklerfamily.estate/dartboard/openapi.json",
+  "- Agent resource directory: https://bucklerfamily.estate/dartboard/agent-sitemap.json",
+  "- WebMCP manifest: https://bucklerfamily.estate/dartboard/mcp.json",
+  "- XML sitemap: https://bucklerfamily.estate/dartboard/sitemap.xml", "",
+  "## Agent access",
+  "The estate's first-party WebMCP bridge registers search_dartboard_correspondence, get_dartboard_institution, list_case_public_resources and read_case_public_resource in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and api-spec.json; no remote MCP-over-HTTP transport is claimed.", "",
+  "## Interpretation",
+  "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester's closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect.", "",
+  "## Privacy",
+  "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."
+].join("\n") + "\n");
 await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://bucklerfamily.estate/dartboard/sitemap.xml\n");
 const sitemapUrls = ["https://bucklerfamily.estate/dartboard/", "https://bucklerfamily.estate/dartboard/agent-index.json", "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "https://bucklerfamily.estate/dartboard/openapi.json", "https://bucklerfamily.estate/dartboard/llms.txt", "https://bucklerfamily.estate/dartboard/mcp.json"];
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>').join("\n") + "\n</urlset>\n";
