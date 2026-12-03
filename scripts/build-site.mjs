@@ -140,18 +140,7 @@ const openapi = {
       }
     },
     "/resources.json": { get: { operationId: "getDartboardResourceDirectory", summary: "Get the machine-readable resource directory", responses: { "200": { description: "JSON resource directory", content: { "application/json": { schema: { type: "object" } } } } } } },
-    "/sitemap.xml": {
-      get: {
-        operationId: "getDartboardSitemap",
-        summary: "Get the Dartboard resource sitemap",
-        responses: {
-          "200": {
-            description: "XML sitemap",
-            content: { "application/xml": { schema: { type: "string" } } }
-          }
-        }
-      }
-    }
+
   }
 };
 const webmcp = {
@@ -201,10 +190,7 @@ await writeFile(join(OUT, "llms.txt"), [
   "## Privacy",
   "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."
 ].join("\n") + "\n");
-await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\nSitemap: https://bucklerfamily.estate/dartboard/sitemap.xml\n");
-const sitemapUrls = ["https://bucklerfamily.estate/dartboard/", "https://bucklerfamily.estate/dartboard/agent-index.json", "https://bucklerfamily.estate/dartboard/data/dartboard-db.json", "https://bucklerfamily.estate/dartboard/openapi.json", "https://bucklerfamily.estate/dartboard/llms.txt", "https://bucklerfamily.estate/dartboard/mcp.json"];
-const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemapUrls.map((url) => '  <url><loc>' + url + '</loc></url>').join("\n") + "\n</urlset>\n";
-await writeFile(join(OUT, "sitemap.xml"), sitemap);
+await writeFile(join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n");
 const resourceDirectory = {
   schema: "cedwyn-resource-directory/1.0",
   title: "Disclosure Dartboard machine-readable resources",
