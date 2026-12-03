@@ -2,7 +2,7 @@
 
 **Live:** https://bucklerfamily.estate/dartboard/ (dartboard.bucklerfamily.estate redirects there).
 
-## How it works (v1.0.0, 1 Dec 2026)
+## How it works (v1.0.2, 3 Dec 2026)
 
 ```
 Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/records/emails)
@@ -19,6 +19,7 @@ Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/r
 - `scripts/dartboard-db.test.mjs` — `npm run test:site`.
 - `site-src/` — the page. `npm run build:site` builds `site/` (set `CATALOGUE_DIR` to use a local catalogue checkout).
 - A merge to `main` is picked up by the estate's `split-repo-watch`, which rebuilds the site. Releases are tagged `v<.version>` with the built site and its database attached.
+- Public agent resources: `/dartboard/agent-index.json`, `/dartboard/data/dartboard-db.json`, `/dartboard/openapi.json`, `/dartboard/llms.txt` and `/dartboard/mcp.json`. The central WebMCP bridge exposes read-only Dartboard search and institution-timeline tools; direct JSON fetch remains the fallback.
 
 The TanStack app under `src/` is the earlier version (still the source of the legacy `dartboard` Worker); it is kept for its research panels and is no longer the public page.
 
