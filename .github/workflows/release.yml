@@ -57,6 +57,7 @@ jobs:
           set -euo pipefail
           node --test scripts/dartboard-db.test.mjs
           node scripts/build-site.mjs
+          node -e "const fs=require('fs'); const files=['agent-index.json','openapi.json','api-spec.json','mcp.json','agent-sitemap.json','llms.txt','robots.txt','sitemap.xml','data/dartboard-db.json']; for (const f of files) if (!fs.existsSync('site/'+f) || fs.statSync('site/'+f).size===0) throw new Error('missing generated resource '+f); for (const f of ['agent-index.json','openapi.json','api-spec.json','mcp.json','agent-sitemap.json','data/dartboard-db.json']) JSON.parse(fs.readFileSync('site/'+f,'utf8'));"
           (cd site && zip -qr "../dartboard-site-v${{ steps.v.outputs.version }}.zip" .)
           cp site/data/dartboard-db.json "dartboard-db-v${{ steps.v.outputs.version }}.json"
       - name: Release notes from CHANGELOG
