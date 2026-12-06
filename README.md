@@ -1,5 +1,11 @@
 # Dartboard
 
+## Intellectual property and licence authority
+
+The Williams–Buckler Family Estate and Trust is the designated rights holder and sole licensing authority for original Family Materials and intellectual-property rights owned by or lawfully vested in it. DATRO CONSORTIUM LIMITED is not the rights holder, copyright owner, database-right holder or licensor. Any separate technical, hosting, administrative, payment-processing, merchant-of-record or data-controller service does not confer Family IP ownership or licensing authority.
+
+This notice does not itself assign rights held by an individual author or contributor. Rights become vested in the Family Estate only through a valid written assignment or other legally effective transfer. Third-party components and records remain under their respective owners' rights and licences. See [LICENSE](LICENSE), [NOTICE](NOTICE), and the full [rights and licence terms](https://bucklerfamily.estate/licence/).
+
 **Live:** https://bucklerfamily.estate/dartboard/.
 
 ## How it works (v1.0.5, 3 Dec 2026)
