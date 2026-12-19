@@ -63,7 +63,10 @@ function renderTally() {
     <div class="tile open"><b>${c.open}</b><span>options not yet used</span></div>
     <p class="tally-note">${sent} emails sent · ${recv} received since Jan 2025 · ${c.answered} lines answered · ${wd} withdrawal emails sent, ${rs} lines asked to resume.</p>`;
   const latest = db.source.latestEmail?.slice(0, 10);
-  $("#fresh").textContent = `Catalogue read ${fmt(db.built?.slice(0, 10))}: emails up to ${fmt(latest)}. Status worked out for ${fmt(TODAY)}.`;
+  $("#fresh").textContent = `v1.1.0 · reconciled 19 Dec 2026 · catalogue read ${fmt(db.built?.slice(0, 10))}, emails to ${fmt(latest)} · tap a gauge for detail`;
+  document.querySelectorAll("#tally .tile").forEach((t) => { t.setAttribute("role", "button"); t.setAttribute("tabindex", "0"); t.style.cursor = "pointer";
+    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.answered} lines answered · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue read ${fmt(db.built?.slice(0,10))}; emails up to ${fmt(latest)}; status worked out for ${fmt(TODAY)}. Preservation holds 0/54, draft gate 1/10 (19 Dec 2026).</p><p>Colours are a research aid, not a finding. An acknowledgement is not an answer; statutory clocks need checking against the full thread.</p>`; $("#sheet").hidden = false; };
+    t.addEventListener("click", open); t.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
   $("#build-line").textContent = `Database ${db.schema}, built ${db.built?.replace("T", " ").slice(0, 16)} UTC from ${db.source.rows} catalogue email rows (${db.source.from || "catalogue"}).`;
 }
 
