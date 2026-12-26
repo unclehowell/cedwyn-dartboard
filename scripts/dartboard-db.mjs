@@ -122,7 +122,7 @@ export function clockFor(subject, bodyType, stage) {
 
 /** Resolve an index row's institutions to register names (aliases applied; unknown names reported). */
 export function resolveNames(names, cfg) {
-  return names.map((n) => cfg.aliases[n] || n);
+  return [...new Set(names.map((n) => cfg.aliases[n] || n))];
 }
 
 /**
@@ -135,6 +135,7 @@ export function buildDb(rows, cfg, meta = {}) {
   const register = new Map(cfg.bodies.map((b) => [b.name, b]));
   const subjectRules = (cfg.subject_rules || []).map((r) => ({ rx: new RegExp(r.match, "i"), name: r.name }));
   const unknown = new Set();
+  let unknownEvents = 0, supportEvents = 0;
 
   // 1. normalise rows; recover missing institutions from the same thread, then from subject rules
   const byThread = new Map();
@@ -170,14 +171,9 @@ export function buildDb(rows, cfg, meta = {}) {
   for (const m of msgs) {
     if (!m.insts.length) { unassigned.push(m.id); continue; }
     for (const name of m.insts) {
-      let reg = register.get(name);
-      if (!reg) {
-        // a body the register does not know yet is still drawn (as a public authority) and reported, never dropped
-        unknown.add(name);
-        reg = { name, short: name.slice(0, 18), type: "public", group: "Not yet in the register" };
-        register.set(name, reg);
-      }
-      if (reg.type === "support" || reg.type === "channel") continue;
+      const reg = register.get(name);
+      if (!reg) { unknown.add(name); unknownEvents++; continue; }
+      if (reg.type === "support" || reg.type === "channel") { supportEvents++; continue; }
       const I = ensure(name);
       const kw = keywordStage(m.subject);
       const refs = refsIn(m.subject);
@@ -262,12 +258,23 @@ export function buildDb(rows, cfg, meta = {}) {
       first: I.events[0]?.d || null, last: I.events[I.events.length - 1]?.d || null, sent, recv, ramps, events: I.events });
   }
   // wheel order: by group, then by volume of correspondence
-  const groups = [...new Set([...cfg.bodies.map((b) => b.group), ...(unknown.size ? ["Not yet in the register"] : [])].filter(Boolean))];
+  const presentGroups = new Set(bodies.map((b) => b.group).filter(Boolean));
+  const groups = [...new Set(cfg.bodies.map((b) => b.group).filter((g) => g && presentGroups.has(g)))];
   bodies.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || (b.sent + b.recv) - (a.sent + a.recv) || a.name.localeCompare(b.name));
   bodies.forEach((b, i) => (b.n = i + 1));
 
+  const institutionSent = bodies.reduce((n, b) => n + b.sent, 0);
+  const institutionReceived = bodies.reduce((n, b) => n + b.recv, 0);
+  const uniqueSent = msgs.filter((m) => m.dir === "sent").length;
+  const uniqueReceived = msgs.filter((m) => m.dir === "received").length;
   return {
     schema: "dartboard-db/1.0.0",
+    reconciliation: { catalogueRows: rows.length, uniqueMessages: msgs.length, duplicateRows: rows.length - msgs.length,
+      uniqueSent, uniqueReceived, institutionSent, institutionReceived,
+      multiInstitutionSentExtra: Math.max(0, institutionSent - uniqueSent),
+      multiInstitutionReceivedExtra: Math.max(0, institutionReceived - uniqueReceived),
+      unassigned: unassigned.length, unknownNames: unknown.size, unknownEvents, supportEvents,
+      institutions: bodies.length, groups: groups.length },
     built: meta.builtAt || null,
     source: { catalogue: "unclehowell/bucklerfamily-estate data/core/records/emails", commit: meta.catalogueCommit || null,
       updated: meta.catalogueUpdated || null, rows: rows.length, from: meta.source || null,
@@ -276,7 +283,7 @@ export function buildDb(rows, cfg, meta = {}) {
     ramps: RAMPS.map(({ key, label, short }) => ({ key, label, short })),
     groups,
     bodies,
-    excluded: { unassigned: unassigned.length, unknownNames: [...unknown].sort() },
+    excluded: { unassigned: unassigned.length, unknownNames: [...unknown].sort(), unknownEvents, supportEvents },
   };
 }
 

@@ -56,16 +56,17 @@ function renderTally() {
   const red = bodies.filter((b) => b.st.includes("overdue")).length;
   const wd = bodies.reduce((n, b) => n + b.events.filter((e) => e.dir === "s" && e.wd && !e.via).length, 0);
   const rs = bodies.reduce((n, b) => n + b.events.filter((e) => e.dir === "s" && e.rs && !e.via).length, 0);
+  const rec = db.reconciliation || {};
   $("#tally").innerHTML = `
-    <div class="tile"><b>${bodies.length}</b><span>institutions pressed</span></div>
+    <div class="tile"><b>${bodies.length}</b><span>registered institutions</span></div>
     <div class="tile overdue"><b>${c.overdue}</b><span>lines overdue · ${red} bodies</span></div>
     <div class="tile waiting"><b>${c.waiting}</b><span>lines awaiting a reply</span></div>
     <div class="tile open"><b>${c.open}</b><span>options not yet used</span></div>
-    <p class="tally-note">${sent} emails sent · ${recv} received since Jan 2025 · ${c.answered} lines answered · ${wd} withdrawal emails sent, ${rs} lines asked to resume.</p>`;
+    <p class="tally-note">${rec.uniqueSent ?? sent} unique emails sent · ${rec.uniqueReceived ?? recv} received since Jan 2025 (${sent} sent and ${recv} received institution attributions; a message to several bodies counts once per body) · ${c.answered} lines answered · ${wd} withdrawal emails sent, ${rs} lines asked to resume. Remainder: ${rec.unassigned ?? 0} unassigned, ${rec.unknownEvents ?? 0} events for ${rec.unknownNames ?? 0} unregistered names/domains not counted as institutions.</p>`;
   const latest = db.source.latestEmail?.slice(0, 10);
-  $("#fresh").textContent = `v1.1.0 · reconciled 19 Dec 2026 · catalogue read ${fmt(db.built?.slice(0, 10))}, emails to ${fmt(latest)} · tap a gauge for detail`;
+  $("#fresh").textContent = `v1.2.0 · evidence to ${fmt(latest)} · status projected to ${fmt(TODAY)} from that evidence, not a live inbox · catalogue read ${fmt(db.built?.slice(0, 10))} · tap a gauge for detail`;
   document.querySelectorAll("#tally .tile").forEach((t) => { t.setAttribute("role", "button"); t.setAttribute("tabindex", "0"); t.style.cursor = "pointer";
-    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.answered} lines answered · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue read ${fmt(db.built?.slice(0,10))}; emails up to ${fmt(latest)}; status worked out for ${fmt(TODAY)}. Preservation holds 0/54, draft gate 1/10 (19 Dec 2026).</p><p>Colours are a research aid, not a finding. An acknowledgement is not an answer; statutory clocks need checking against the full thread.</p>`; $("#sheet").hidden = false; };
+    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.answered} lines answered · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue read ${fmt(db.built?.slice(0,10))}; emails up to ${fmt(latest)}; status worked out for ${fmt(TODAY)}. Preservation holds and draft gate are dated separately and are not part of these totals.</p><p>Colours are a research aid, not a finding. An acknowledgement is not an answer; statutory clocks need checking against the full thread.</p>`; $("#sheet").hidden = false; };
     t.addEventListener("click", open); t.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
   $("#build-line").textContent = `Database ${db.schema}, built ${db.built?.replace("T", " ").slice(0, 16)} UTC from ${db.source.rows} catalogue email rows (${db.source.from || "catalogue"}).`;
 }
@@ -96,7 +97,7 @@ function renderWheel() {
     const a0 = start + g0 * step, a1 = start + i * step;
     const k = db.groups.indexOf(bodies[g0].group);
     el("path", { d: arc(R_NUM + 5, R_GRP + 6, a0, a1), fill: k % 2 ? "#2a2618" : "#1f2430" }, svg);
-    if (a1 - a0 > 0.42) {
+    if (true) { // every dropdown group is labelled on the board, however small its sector
       const id = `g${g0}`, mid = (a0 + a1) / 2, flip = Math.sin(mid) > 0.15;
       const rr = R_GRP + 0.5;
       const [s, e] = flip ? [a1, a0] : [a0, a1];
@@ -437,7 +438,7 @@ function setupControls() {
   const sel_ = $("#inst");
   const byGroup = new Map();
   bodies.forEach((b, i) => { if (!byGroup.has(b.group)) byGroup.set(b.group, []); byGroup.get(b.group).push([b, i]); });
-  sel_.innerHTML = [...byGroup].map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(([b, i]) => `<option value="${i}">${b.n}. ${esc(b.name)}${b.st.includes("overdue") ? " — overdue" : ""}</option>`).join("")}</optgroup>`).join("");
+  sel_.innerHTML = db.groups.filter((g) => byGroup.has(g)).map((g) => { const list = byGroup.get(g); return `<optgroup label="${esc(g)} (${list.length})">${list.map(([b, i]) => `<option value="${i}">${b.n}. ${esc(b.name)}${b.st.includes("overdue") ? " — overdue" : ""}</option>`).join("")}</optgroup>`; }).join("");
   sel_.addEventListener("change", () => choose(+sel_.value));
   $("#prev").addEventListener("click", () => choose(sel - 1));
   $("#next").addEventListener("click", () => choose(sel + 1));

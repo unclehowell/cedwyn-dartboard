@@ -10,6 +10,12 @@
 ### Safeguards
 - Read-only, metadata-only publication remains unchanged. No private email addresses, message bodies, attachment contents or mailbox credentials are exposed.
 
+## [1.2.0] - 2026-12-26
+
+### Totals reconciled
+- Email domains for registered bodies are aliased to those bodies; unregistered names/domains are an explicit remainder, not separate institutions. Duplicate Modern Records Centre entry merged.
+- Header states evidence date and that status is projected to today from that evidence. Sent/received show unique messages, institution attributions and remainder. Every dropdown group is labelled on the board sector.
+
 ## [1.0.4] - 2026-12-03
 
 ### Updated
