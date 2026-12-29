@@ -64,13 +64,22 @@ type Roadmap = { as_of: string; generated: string; lanes: Lane[]; totals: { inst
  * single file) is returned as it is. P-SERVED-BRANCH-DRIFT (a), 9 Nov 2026. - Sion's Tab agent
  */
 type RoadmapFile = Roadmap & { parts?: string[] };
+
+/** The app is mounted at /dartboard/ on the estate domain and at / on its standalone preview.
+ * Resolve data assets against the mount point instead of accidentally requesting the estate root. */
+function roadmapAsset(path: string) {
+  const pathname = window.location.pathname;
+  const base = pathname === "/dartboard" || pathname.startsWith("/dartboard/") ? "/dartboard/" : "/";
+  return `${base}${path.replace(/^\\/+/, "")}`;
+}
+
 async function mergeRoadmapParts(j: RoadmapFile): Promise<Roadmap> {
   if (!Array.isArray(j.parts) || j.parts.length === 0) return j;
   const byId = new Map<string, Record<string, unknown>>();
   for (const l of j.lanes) byId.set(l.id, l as unknown as Record<string, unknown>);
   const parts = await Promise.all(
     j.parts.map((p) =>
-      fetch(`/data/${p}?d=${todayIso()}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      fetch(roadmapAsset(`data/${p}?d=${todayIso()}`)).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
     ),
   );
   for (const part of parts as { lanes?: Record<string, Record<string, unknown>> }[]) {
@@ -893,7 +902,7 @@ export function RoadmapRamps({ preferName }: { preferName?: string }) {
   useEffect(() => {
     setTodayStr(todayIso());
     let off = false;
-    fetch(`/data/roadmap.json?d=${todayIso()}`)
+    fetch(roadmapAsset(`data/roadmap.json?d=${todayIso()}`))
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((j: RoadmapFile) => mergeRoadmapParts(j))
       .then((j: Roadmap) => !off && setData(j))
