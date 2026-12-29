@@ -16,7 +16,7 @@ const TODAY = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()
 const STATUS = {
   overdue: { label: "Overdue", colour: "var(--overdue)", fill: "#e5484d", long: "A statutory time limit has passed with no reply recorded" },
   waiting: { label: "Awaiting reply", colour: "var(--waiting)", fill: "#f0a020", long: "Our latest message is waiting for a reply" },
-  answered: { label: "Answered", colour: "var(--answered)", fill: "#2e9e57", long: "They replied after our latest message" },
+  replied: { label: "Reply received · not assessed", colour: "var(--replied)", fill: "#8e82ba", long: "A non-automatic reply is recorded after our latest sent message; this metadata does not establish which questions it answered or whether the response was complete" },
   withdrawn: { label: "Withdrawn", colour: "var(--withdrawn)", fill: "#c9ccd2", long: "Closed by the requester (not the institution's outcome)" },
   open: { label: "Open option", colour: "var(--open)", fill: "#26365f", long: "Available for this body, not used yet" },
   na: { label: "Not available", colour: "var(--faint)", fill: "url(#hatch)", long: "This option does not apply to this kind of body" },
@@ -47,7 +47,7 @@ async function load() {
 
 /* ---------------------------------------------------------------------------------------------------------- tally */
 function renderTally() {
-  const c = { overdue: 0, waiting: 0, answered: 0, open: 0, withdrawn: 0 };
+  const c = { overdue: 0, waiting: 0, replied: 0, open: 0, withdrawn: 0 };
   let sent = 0, recv = 0;
   for (const b of bodies) {
     for (const s of b.st) if (s in c) c[s]++;
@@ -62,11 +62,13 @@ function renderTally() {
     <div class="tile overdue"><b>${c.overdue}</b><span>lines overdue · ${red} bodies</span></div>
     <div class="tile waiting"><b>${c.waiting}</b><span>lines awaiting a reply</span></div>
     <div class="tile open"><b>${c.open}</b><span>options not yet used</span></div>
-    <p class="tally-note">${rec.uniqueSent ?? sent} unique emails sent · ${rec.uniqueReceived ?? recv} received since Jan 2025 (${sent} sent and ${recv} received institution attributions; a message to several bodies counts once per body) · ${c.answered} lines answered · ${wd} withdrawal emails sent, ${rs} lines asked to resume. Remainder: ${rec.unassigned ?? 0} unassigned, ${rec.unknownEvents ?? 0} events for ${rec.unknownNames ?? 0} unregistered names/domains not counted as institutions.</p>`;
+    <p class="tally-note">${rec.uniqueSent ?? sent} unique emails sent · ${rec.uniqueReceived ?? recv} received since Jan 2025 (${sent} sent and ${recv} received institution attributions; a message to several bodies counts once per body) · ${c.replied} lines answered · ${wd} withdrawal emails sent, ${rs} lines asked to resume. Remainder: ${rec.unassigned ?? 0} unassigned, ${rec.unknownEvents ?? 0} events for ${rec.unknownNames ?? 0} unregistered names/domains not counted as institutions.</p>`;
   const latest = db.source.latestEmail?.slice(0, 10);
-  $("#fresh").textContent = `v1.2.0 · evidence to ${fmt(latest)} · status projected to ${fmt(TODAY)} from that evidence, not a live inbox · catalogue read ${fmt(db.built?.slice(0, 10))} · tap a gauge for detail`;
+  const catalogueUpdated = db.source.updated?.slice(0, 10);
+  $("#lede").textContent = `v1.2.1 · catalogue updated ${fmt(catalogueUpdated)}`;
+  $("#fresh").textContent = `latest email ${fmt(latest)} · catalogue updated ${fmt(catalogueUpdated)} · status projected to ${fmt(TODAY)} from this dated snapshot, not a live inbox · snapshot built ${fmt(db.built?.slice(0, 10))} · tap a gauge for detail`;
   document.querySelectorAll("#tally .tile").forEach((t) => { t.setAttribute("role", "button"); t.setAttribute("tabindex", "0"); t.style.cursor = "pointer";
-    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.answered} lines answered · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue read ${fmt(db.built?.slice(0,10))}; emails up to ${fmt(latest)}; status worked out for ${fmt(TODAY)}. Preservation holds and draft gate are dated separately and are not part of these totals.</p><p>Colours are a research aid, not a finding. An acknowledgement is not an answer; statutory clocks need checking against the full thread.</p>`; $("#sheet").hidden = false; };
+    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.replied} lines answered · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue updated ${fmt(catalogueUpdated)}; latest email ${fmt(latest)}; snapshot built ${fmt(db.built?.slice(0,10))}; status projected to ${fmt(TODAY)}. Preservation holds and draft gate are dated separately and are not part of these totals.</p><p>Colours are a research aid, not a finding. An acknowledgement is not an answer; statutory clocks need checking against the full thread.</p>`; $("#sheet").hidden = false; };
     t.addEventListener("click", open); t.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
   $("#build-line").textContent = `Database ${db.schema}, built ${db.built?.replace("T", " ").slice(0, 16)} UTC from ${db.source.rows} catalogue email rows (${db.source.from || "catalogue"}).`;
 }
@@ -253,9 +255,9 @@ function girder(svg, b, R, i, s, { x0, x1, X, Y, W }) {
   const clocks = new Map();
   for (const e of used) if (e.dir === "s" && e.due) clocks.set(e.thread, e);
   for (const [thread, e] of clocks) {
-    const answered = used.some((x) => x.thread === thread && x.dir === "r" && !x.auto && x.t > e.t);
+    const replyReceived = used.some((x) => x.thread === thread && x.dir === "r" && !x.auto && x.t > e.t);
     const later = used.some((x) => x.thread === thread && x.dir === "s" && x.wd && x.t > e.t);
-    if (answered || later) continue;
+    if (replyReceived || later) continue;
     const x = X(e.due), yy = Y(i, x), late = TODAY > e.due;
     const m = el("g", { transform: `translate(${x} ${yy + GH / 2 + 1})` }, g);
     el("path", { d: "M0 0L3.2 5.5H-3.2Z", fill: late ? "#e5484d" : "#f0a020", stroke: "#000", "stroke-width": 0.4 }, m);
@@ -289,7 +291,7 @@ function icon(g, e, x, y) {
   if (e.dir === "s") {
     if (e.wd) return flag(g, x, y, "#ffffff");
     const fill = e.via ? "#ffe7a3" : "#d7e5ff";
-    el("rect", { x: x - 4, y: y - 3, width: 8, height: 5.6, rx: 0.6, fill, stroke: e.rs ? "#2e9e57" : "#1b2a4a", "stroke-width": e.rs ? 1.2 : 0.6 }, g);
+    el("rect", { x: x - 4, y: y - 3, width: 8, height: 5.6, rx: 0.6, fill, stroke: e.rs ? "#8e82ba" : "#1b2a4a", "stroke-width": e.rs ? 1.2 : 0.6 }, g);
     el("path", { d: `M${x - 4} ${y - 3}L${x} ${y}L${x + 4} ${y - 3}`, fill: "none", stroke: "#1b2a4a", "stroke-width": 0.6 }, g);
   } else {
     if (e.wd) return flag(g, x, y, "#9aa0aa");
@@ -354,7 +356,7 @@ function renderHead() {
   const b = bodies[sel];
   const c = {};
   b.st.forEach((s) => (c[s] = (c[s] || 0) + 1));
-  const order = ["overdue", "waiting", "answered", "withdrawn", "open", "na"];
+  const order = ["overdue", "waiting", "replied", "withdrawn", "open", "na"];
   $("#inst-head").innerHTML = `<h2>${b.n}. ${esc(b.name)}</h2>
     <p>${esc(TYPE_LABEL[b.type] || b.type)}${b.regime ? ` · ${esc(b.regime)}` : ""} · ${b.sent} sent · ${b.recv} received · ${fmt(b.first)} – ${fmt(b.last)}</p>
     <div class="chips">${order.filter((s) => c[s]).map((s) => `<span class="chip ${s}">${c[s]} ${STATUS[s].label.toLowerCase()}</span>`).join("")}</div>`;
@@ -374,7 +376,7 @@ function renderLines() {
 function renderLegend() {
   const sw = (c, o = "") => `<svg viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" rx="1" fill="${c}" ${o}/></svg>`;
   const items = [
-    [sw("#e5484d"), "Overdue"], [sw("#f0a020"), "Awaiting reply"], [sw("#2e9e57"), "Answered"], [sw("#c9ccd2"), "Withdrawn"],
+    [sw("#e5484d"), "Overdue"], [sw("#f0a020"), "Awaiting reply"], [sw("#8e82ba"), "Reply received · not assessed"], [sw("#c9ccd2"), "Withdrawn"],
     [sw("#26365f", 'stroke="#5a7bd8" stroke-dasharray="3 2"'), "Open option"], [sw("#2a2e35"), "Not available"],
     [`<svg viewBox="0 0 16 16"><rect x="3" y="4.5" width="10" height="7" fill="#d7e5ff" stroke="#1b2a4a"/><path d="M3 4.5L8 8.5L13 4.5" fill="none" stroke="#1b2a4a"/></svg>`, "Email sent"],
     [`<svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="3" fill="#b8692a" stroke="#4a2509"/><line x1="3.5" y1="6.5" x2="12.5" y2="6.5" stroke="#4a2509"/><line x1="3.5" y1="9.5" x2="12.5" y2="9.5" stroke="#4a2509"/></svg>`, "Reply (faint: automatic)"],
@@ -395,7 +397,7 @@ function nextHint(b, i, s, list) {
   switch (s) {
     case "overdue": return `No substantive reply is recorded since ${fmt(clock?.d)}; the statutory time ran out on ${fmt(clock?.due)}.${nxt ? ` Next option on the climb: ${nxt.R.label.toLowerCase()}.` : ""}`;
     case "waiting": return clock && clock.due >= TODAY ? `Awaiting a reply; the statutory time runs to ${fmt(clock.due)}.` : `Awaiting a reply to the message of ${fmt(lastS?.d)} (no statutory clock on this line).`;
-    case "answered": return `They replied on ${fmt(lastR?.d)}.${nxt ? ` If the reply is incomplete or refuses information, the next option is ${nxt.R.label.toLowerCase()}.` : ""}`;
+    case "replied": return `A non-automatic reply arrived on ${fmt(lastR?.d)}. This board cannot establish whether each question was answered or disclosure was complete.${nxt ? ` If the reply is incomplete or refuses information, the next option is ${nxt.R.label.toLowerCase()}.` : ""}`;
     case "withdrawn": return `Closed by the requester on ${fmt(lastS?.d)}. This is not the institution's outcome; the line can be resumed or refiled.`;
     case "open": return "Available for this body and not used yet.";
     default: return "This option does not apply to this kind of body.";
