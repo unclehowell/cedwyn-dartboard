@@ -100,7 +100,7 @@ const agentIndex = {
   resources: { database: "data/dartboard-db.json", apiSpec: "api-spec.json", openapi: "api-spec.json", resourceDirectory: "resources.json", llms: "llms.txt", webmcp: "mcp.json" },
   institutions: db.bodies.map((b) => ({ name: b.name, short: b.short, type: b.type, group: b.group, regime: b.regime, first: b.first, last: b.last, sent: b.sent, received: b.recv, ramps: b.ramps.map((r) => ({ key: r.key, applicable: r.applicable })) })),
   excluded: db.excluded,
-  interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Statuses and statutory dates are triage aids; verify the complete source thread and applicable regime before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
+  interpretation: ["This is a public metadata snapshot, not a live inbox or current task register.", "An acknowledgement or automatic reply is not a substantive answer.", "A later non-automatic reply is classified only as reply received; this metadata does not assess whether every numbered question was answered or disclosure was complete.", "A withdrawal is the requester’s closure of a line, not an institutional outcome.", "Silence and not-held responses are not admissions or proof of destruction; the board does not create adverse presumptions.", "MP contact is limited to one consolidated digest per calendar month, except where an urgent statutory deadline requires earlier action.", "Statuses and statutory dates are triage aids; verify the complete source thread, receipt date, applicable regime and valid extensions before acting.", "The board does not make findings about motive, wrongdoing, title or legal effect."]
 };
 const openapi = {
   openapi: "3.1.0",
@@ -186,7 +186,7 @@ await writeFile(join(OUT, "llms.txt"), [
   "## Agent access",
   "The estate's first-party WebMCP bridge registers search_dartboard_correspondence, get_dartboard_institution, list_case_public_resources and read_case_public_resource in browsers exposing document.modelContext. Bridge: https://bucklerfamily.estate/_cedwyn/agent-tools.js. For ordinary HTTP agents, fetch the read-only JSON database and api-spec.json; no remote MCP-over-HTTP transport is claimed.", "",
   "## Interpretation",
-  "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer; a withdrawal is the requester's closure of a line. Verify full source threads and legal regimes before acting. The board makes no findings about motive, wrongdoing, title or legal effect.", "",
+  "This is a dated metadata snapshot, not a live inbox or task register. An acknowledgement is not a substantive answer. A later non-automatic reply is recorded only as reply received; this metadata cannot assess whether each question was answered or disclosure was complete. A withdrawal is the requester's closure of a line. Silence and not-held responses are not admissions or proof of destruction. Verify full source threads, receipt dates, legal regimes and valid extensions before acting. MP contact is limited to one consolidated digest per calendar month, except for urgent statutory deadlines. The board makes no findings about motive, wrongdoing, title or legal effect.", "",
   "## Privacy",
   "Metadata only: no email bodies, private addresses, attachment contents or mailbox credentials."
 ].join("\n") + "\n");
