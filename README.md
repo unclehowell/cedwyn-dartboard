@@ -8,7 +8,7 @@ This notice does not itself assign rights held by an individual author or contri
 
 **Live:** https://bucklerfamily.estate/dartboard/.
 
-## How it works (v1.0.5, 3 Dec 2026)
+## How it works (v1.2.1, 29 Dec 2026)
 
 ```
 Gmail ──► central catalogue (unclehowell/bucklerfamily-estate, data/core/records/emails)
