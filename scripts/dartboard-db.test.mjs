@@ -41,7 +41,7 @@ test("official references are kept separate", () => {
   assert.ok(refsIn("Environmental Information Regulations 2004 - F261029 and FOI request - F261030").includes("F261030"));
 });
 
-test("a thread's status: overdue, answered, withdrawn, resumed", () => {
+test("a thread's status: overdue, unassessed reply received, withdrawn, resumed", () => {
   const rows = [
     row("EV-1", "2026-09-01T10:00:00Z", "s", "Vale of Glamorgan Council", "FOI request — deed wallet", "t1"),
     row("EV-2", "2026-09-01T10:05:00Z", "r", "Vale of Glamorgan Council", "Automatic reply: FOI request", "t1"),
@@ -57,10 +57,23 @@ test("a thread's status: overdue, answered, withdrawn, resumed", () => {
   const B = (n) => db.bodies.find((b) => b.name === n);
   assert.equal(rampStatus(B("Vale of Glamorgan Council"), "request", "2026-12-01"), "overdue"); // auto-reply does not stop the clock
   assert.equal(rampStatus(B("Vale of Glamorgan Council"), "request", "2026-09-10"), "waiting");
-  assert.equal(rampStatus(B("Glamorgan Archives"), "request", "2026-12-01"), "answered");
+  assert.equal(rampStatus(B("Glamorgan Archives"), "request", "2026-12-01"), "replied");
   assert.equal(rampStatus(B("Ministry of Defence"), "request", "2026-12-01"), "withdrawn");
   assert.equal(rampStatus(B("Ordnance Survey"), "request", "2026-12-01"), "waiting"); // resumed: a fresh clock from 1 Dec
   assert.equal(rampStatus(B("Ordnance Survey"), "review", "2026-12-01"), "open");
+});
+
+
+test("later replies remain unassessed and the public page explains its evidence limits", () => {
+  const app = readFileSync(new URL("../site-src/app.js", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../site-src/index.html", import.meta.url), "utf8");
+  const dbRules = readFileSync(new URL("./dartboard-db.mjs", import.meta.url), "utf8");
+  assert.match(app, /Reply received · not assessed/);
+  assert.match(app, /cannot establish whether each question was answered or disclosure was complete/);
+  assert.doesNotMatch(app, /label: "Answered"/);
+  assert.match(page, /correspondence-level snapshot only/i);
+  assert.match(page, /one consolidated digest per calendar month/i);
+  assert.match(dbRules, /replied: a non-automatic reply/);
 });
 
 test("every cell has a state: private bodies have no internal-review rung, oversight bodies no regulator rung", () => {
@@ -72,7 +85,7 @@ test("every cell has a state: private bodies have no internal-review rung, overs
   assert.equal(rampStatus(bp, "review", "2026-12-01"), "na");
   assert.equal(rampStatus(ico, "regulator", "2026-12-01"), "na");
   for (const b of db.bodies) for (const r of RAMPS)
-    assert.ok(["overdue", "waiting", "answered", "withdrawn", "open", "na"].includes(rampStatus(b, r.key, "2026-12-01")));
+    assert.ok(["overdue", "waiting", "replied", "withdrawn", "open", "na"].includes(rampStatus(b, r.key, "2026-12-01")));
   // the ICO complaint also shows on the Council's regulator ramp
   const lcc = db.bodies.find((b) => b.name === "Llandough Community Council");
   assert.ok(lcc && lcc.events.some((e) => e.ramp === "regulator" && e.via === "Information Commissioner's Office"));
