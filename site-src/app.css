@@ -82,8 +82,33 @@ button { cursor: pointer; }
 #ramps .kong-t { font: 700 8px system-ui, sans-serif; fill: var(--fg); }
 #ramps .more { font: 700 6px system-ui, sans-serif; fill: #fff; }
 @media (prefers-reduced-motion: no-preference) {
-  #ramps .roll { animation: roll 9s linear infinite; }
-  @keyframes roll { 0% { transform: translateX(0); } 100% { transform: translateX(var(--roll, -200px)); } }
+  #ramps .ape-sprite {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: ape-bob 900ms steps(2, end) infinite;
+  }
+  #ramps .climber-sprite {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: climber-step 700ms steps(2, end) infinite;
+  }
+  #ramps .roll {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: roll 9s linear infinite;
+  }
+  @keyframes ape-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+  @keyframes climber-step {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.5px); }
+  }
+  @keyframes roll {
+    0% { transform: translateX(0) rotate(0deg); }
+    100% { transform: translateX(var(--roll, -200px)) rotate(-720deg); }
+  }
 }
 
 .legend { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: .76rem; color: var(--muted); }

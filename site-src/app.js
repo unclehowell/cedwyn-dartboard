@@ -323,7 +323,8 @@ function pix(svg, x, y, rows, pal, s = 2) {
   return g;
 }
 function ape(svg, x, y) {
-  pix(svg, x - 12, y, [
+  const sprite = el("g", { class: "ape-sprite" }, svg);
+  pix(sprite, x - 12, y, [
     "....kkkkk....",
     "...kkkkkkk...",
     "..kkfffffkk..",
@@ -337,9 +338,11 @@ function ape(svg, x, y) {
     "...kkk.kkk...",
     "..kkk...kkk..",
   ], { k: "#3b2f2a", f: "#a8846b", w: "#ffffff", m: "#5a2a22" }, 2);
+  return sprite;
 }
 function climber(svg, x, y) {
-  pix(svg, x - 5, y, [
+  const sprite = el("g", { class: "climber-sprite" }, svg);
+  pix(sprite, x - 5, y, [
     "..hhh..",
     ".hhhhh.",
     "..sss..",
@@ -349,6 +352,7 @@ function climber(svg, x, y) {
     ".bbbbb.",
     ".nn.nn.",
   ], { h: "#d9c27a", s: "#f1c9a5", b: "#2f5aa8", n: "#1b1f2a" }, 1.8);
+  return sprite;
 }
 
 /* ---------------------------------------------------------------------------------------------------------- lists */
