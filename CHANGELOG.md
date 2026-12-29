@@ -1,3 +1,16 @@
+## [1.2.1] - 2026-12-29
+
+### Fixed
+- Replace the misleading “Answered” status with “Reply received · not assessed”. A later non-automatic reply is a correspondence event, not proof that every question was answered or that disclosure was complete.
+- Use a neutral status colour for replies pending question-level verification.
+- Distinguish the catalogue last-updated date, latest email date, generated snapshot date and visitor's projected status date.
+- Add a prominent explanation that this public metadata board is not a question-by-question adjudication or a live inbox.
+- State the monthly MP digest limit and the need to verify statutory regimes, receipt dates and valid extensions before acting on clocks.
+
+### Safeguards
+- Preserve the dated public metadata-only catalogue source. No private email bodies, private addresses or attachment contents are added.
+- Silence, an incomplete reply or a not-held response is not represented as an admission or finding of wrongdoing.
+
 ## [1.0.5] - 2026-12-03
 
 ### Added

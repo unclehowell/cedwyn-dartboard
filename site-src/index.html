@@ -19,8 +19,9 @@
 <main id="app">
   <header class="top">
     <h1>Disclosure Dartboard</h1>
-    <p class="lede">v1.1.0 · reconciled 19 Dec 2026</p>
+    <p class="lede" id="lede">v1.2.1 · loading dated catalogue metadata</p>
     <p class="fresh" id="fresh">Loading the catalogue…</p>
+    <p class="caution" id="caution">Correspondence-level snapshot only: a later reply is not marked as an answer to every question. This public metadata does not assess whether each numbered point was answered, whether disclosure was complete, or whether a record was physically checked. Silence and “not held” are not admissions or proof of destruction.</p>
   </header>
 
   <section class="tally" id="tally" aria-label="Where things stand"></section>
@@ -47,7 +48,8 @@
   </section>
 
   <footer class="foot">
-    <p>Built only from the central evidence catalogue's email records. Each icon opens its catalogue entry. Colours show how a line stands; they are a research aid, not a finding about anyone's motive. An acknowledgement or automatic reply is not counted as an answer; a withdrawal is the requester closing a line, not the institution's outcome. Statutory clocks (20 working days for FOI and EIR, one month for subject access) are worked out from the email dates and need checking against the full thread before any chase or escalation.</p>
+    <p>Built only from the central evidence catalogue's public email metadata. “Reply received · not assessed” means a non-automatic reply followed a sent email; it does not mean every question was answered. Acknowledgements and automatic replies are not treated as substantive replies. A withdrawal is the requester's closure of a line, not the institution's outcome. The board is not a live inbox or a question-level answer register.</p>
+    <p>FOIA and EIR response clocks are normally 20 working days; EIR can be extended to 40 working days for complexity or volume with notice. A SAR normally has a one-month response period and can be extended in qualifying cases. FOIA internal review has no statutory FOIA deadline. Displayed dates are indicative: verify the correct regime, receipt date, notices, extensions and working-day calendar against the full thread. MP contact is limited to one consolidated digest per calendar month, except where an urgent statutory deadline requires earlier action.</p>
     <p id="build-line"></p>
   </footer>
   <details class="machine-resources"><summary>Machine-readable resources for research agents</summary><ul><li><a href="agent-index.json">Agent index</a></li><li><a href="data/dartboard-db.json">Complete read-only database</a></li><li><a href="api-spec.json">OpenAPI specification (agent endpoint)</a></li><li><a href="resources.json">Agent resource directory</a></li><li><a href="mcp.json">WebMCP tool manifest</a></li><li><a href="llms.txt">Agent guide</a></li></ul></details>

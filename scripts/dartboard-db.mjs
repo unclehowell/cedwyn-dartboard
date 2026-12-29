@@ -289,7 +289,7 @@ export function buildDb(rows, cfg, meta = {}) {
 
 /**
  * Status of one ramp of one body on a given day — shared by the browser and the tests.
- * answered: their last reply came after our last message · waiting: our message is the latest, inside its clock or with no
+ * replied: a non-automatic reply came after our last message (not a question-level answer finding) · waiting: our message is the latest, inside its clock or with no
  * statutory clock · overdue: a statutory clock (FOI/EIR 20 working days, SAR one month) has run out with no reply after it ·
  * withdrawn: our latest message on this ramp withdrew the line and nothing resumed it · open: available but not yet used ·
  * na: not available for this kind of body.
@@ -309,13 +309,13 @@ export function rampStatus(body, rampKey, today) {
     const lastSent = [...list].reverse().find((e) => e.dir === "s");
     const lastReply = [...list].reverse().find((e) => e.dir === "r" && !e.auto);
     if (lastSent && lastSent.wd && !(lastReply && lastReply.t > lastSent.t && !lastReply.wd)) { states.push("withdrawn"); continue; }
-    if (!lastSent) { states.push(lastReply ? (lastReply.wd ? "withdrawn" : "answered") : "waiting"); continue; }
-    if (lastReply && lastReply.t > lastSent.t) { states.push(lastReply.wd ? "withdrawn" : "answered"); continue; }
-    // our message is the latest: overdue only if a statutory clock is running and nothing substantive came back after it
+    if (!lastSent) { states.push(lastReply ? (lastReply.wd ? "withdrawn" : "replied") : "waiting"); continue; }
+    if (lastReply && lastReply.t > lastSent.t) { states.push(lastReply.wd ? "withdrawn" : "replied"); continue; }
+    // our message is the latest: overdue only if a statutory clock is running and no non-automatic reply came after it
     const clock = [...list].reverse().find((e) => e.dir === "s" && e.due);
-    const answeredAfterClock = clock && list.some((e) => e.dir === "r" && !e.auto && e.t > clock.t);
-    states.push(clock && !answeredAfterClock && today > clock.due ? "overdue" : "waiting");
+    const replyAfterClock = clock && list.some((e) => e.dir === "r" && !e.auto && e.t > clock.t);
+    states.push(clock && !replyAfterClock && today > clock.due ? "overdue" : "waiting");
   }
-  for (const s of ["overdue", "waiting", "answered", "withdrawn"]) if (states.includes(s)) return s;
+  for (const s of ["overdue", "waiting", "replied", "withdrawn"]) if (states.includes(s)) return s;
   return "open";
 }
