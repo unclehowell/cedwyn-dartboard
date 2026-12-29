@@ -62,13 +62,13 @@ function renderTally() {
     <div class="tile overdue"><b>${c.overdue}</b><span>lines overdue · ${red} bodies</span></div>
     <div class="tile waiting"><b>${c.waiting}</b><span>lines awaiting a reply</span></div>
     <div class="tile open"><b>${c.open}</b><span>options not yet used</span></div>
-    <p class="tally-note">${rec.uniqueSent ?? sent} unique emails sent · ${rec.uniqueReceived ?? recv} received since Jan 2025 (${sent} sent and ${recv} received institution attributions; a message to several bodies counts once per body) · ${c.replied} lines answered · ${wd} withdrawal emails sent, ${rs} lines asked to resume. Remainder: ${rec.unassigned ?? 0} unassigned, ${rec.unknownEvents ?? 0} events for ${rec.unknownNames ?? 0} unregistered names/domains not counted as institutions.</p>`;
+    <p class="tally-note">${rec.uniqueSent ?? sent} unique emails sent · ${rec.uniqueReceived ?? recv} received since Jan 2025 (${sent} sent and ${recv} received institution attributions; a message to several bodies counts once per body) · ${c.replied} lines with a later reply · not assessed · ${wd} withdrawal emails sent, ${rs} lines asked to resume. Remainder: ${rec.unassigned ?? 0} unassigned, ${rec.unknownEvents ?? 0} events for ${rec.unknownNames ?? 0} unregistered names/domains not counted as institutions.</p>`;
   const latest = db.source.latestEmail?.slice(0, 10);
   const catalogueUpdated = db.source.updated?.slice(0, 10);
   $("#lede").textContent = `v1.2.1 · catalogue updated ${fmt(catalogueUpdated)}`;
   $("#fresh").textContent = `latest email ${fmt(latest)} · catalogue updated ${fmt(catalogueUpdated)} · status projected to ${fmt(TODAY)} from this dated snapshot, not a live inbox · snapshot built ${fmt(db.built?.slice(0, 10))} · tap a gauge for detail`;
   document.querySelectorAll("#tally .tile").forEach((t) => { t.setAttribute("role", "button"); t.setAttribute("tabindex", "0"); t.style.cursor = "pointer";
-    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.replied} lines answered · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue updated ${fmt(catalogueUpdated)}; latest email ${fmt(latest)}; snapshot built ${fmt(db.built?.slice(0,10))}; status projected to ${fmt(TODAY)}. Preservation holds and draft gate are dated separately and are not part of these totals.</p><p>Colours are a research aid, not a finding. An acknowledgement is not an answer; statutory clocks need checking against the full thread.</p>`; $("#sheet").hidden = false; };
+    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.replied} lines with a later reply · not assessed · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue updated ${fmt(catalogueUpdated)}; latest email ${fmt(latest)}; snapshot built ${fmt(db.built?.slice(0,10))}; status projected to ${fmt(TODAY)}. Preservation holds and draft gate are dated separately and are not part of these totals.</p><p>A later reply is not proof that every question was answered. This metadata view cannot assess completeness; check the full thread. Silence and “not held” are not admissions or proof of destruction.</p>`; $("#sheet").hidden = false; };
     t.addEventListener("click", open); t.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
   $("#build-line").textContent = `Database ${db.schema}, built ${db.built?.replace("T", " ").slice(0, 16)} UTC from ${db.source.rows} catalogue email rows (${db.source.from || "catalogue"}).`;
 }
@@ -215,7 +215,7 @@ function girder(svg, b, R, i, s, { x0, x1, X, Y, W }) {
   const g = el("g", { class: "ramp" }, svg);
   const ya = Y(i, x0), yb = Y(i, x1);
   const applicable = b.ramps[i].applicable;
-  const col = { overdue: "#c0363b", waiting: "#c27d10", answered: "#247a45", withdrawn: "#8e9199", open: "#2c3e6e", na: "url(#hatchR)" }[s];
+  const col = { overdue: "#c0363b", waiting: "#c27d10", replied: "#75649f", withdrawn: "#8e9199", open: "#2c3e6e", na: "url(#hatchR)" }[s];
   const pts = `${x0},${ya - GH / 2} ${x1},${yb - GH / 2} ${x1},${yb + GH / 2} ${x0},${ya + GH / 2}`;
   el("polygon", { points: pts, fill: col, stroke: s === "open" ? "#5a7bd8" : "#000", "stroke-width": s === "open" ? 0.8 : 0.4, "stroke-dasharray": s === "open" ? "4 2" : null }, g);
   if (applicable) {
