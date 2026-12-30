@@ -108,3 +108,14 @@ test("register covers every body named in the catalogue rows the build reads", (
   const names = new Set(cfg.bodies.map((b) => b.name));
   for (const a of Object.values(cfg.aliases)) assert.ok(names.has(a), a);
 });
+
+
+test("renderer covers every emitted state and safely falls back for unknown states", () => {
+  const app = readFileSync(new URL("../site-src/app.js", import.meta.url), "utf8");
+  for (const state of ["overdue", "waiting", "replied", "withdrawn", "open", "na", "unknown"]) {
+    assert.ok(app.includes("  " + state + ": {"), state);
+  }
+  assert.ok(app.includes("const statusInfo = (key) => STATUS[key] || STATUS.unknown;"));
+  assert.ok(!app.includes("STATUS[s]") && !app.includes("STATUS[k]"));
+  assert.ok(app.includes("Reply received · not assessed"));
+});
