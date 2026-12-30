@@ -1,3 +1,14 @@
+## [1.2.2] - 2026-12-30
+
+### Fixed
+- Replace the release guard's hard-coded append-file row counts with schema, field-shape, unique-ID and monotonically increasing evidence-ID checks.
+- Retry transient catalogue download failures and print the verified row count and ID range for each append file.
+- Run validation/build checks on pull requests without creating a release from a pull-request event.
+
+### Safeguards
+- Keep the catalogue metadata-only; no email bodies, private addresses or attachment contents are added.
+- Preserve fail-closed behaviour if catalogue data cannot be retrieved or validated.
+
 ## [1.2.1] - 2026-12-29
 
 ### Fixed
