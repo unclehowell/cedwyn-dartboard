@@ -113,9 +113,9 @@ test("register covers every body named in the catalogue rows the build reads", (
 test("renderer covers every emitted state and safely falls back for unknown states", () => {
   const app = readFileSync(new URL("../site-src/app.js", import.meta.url), "utf8");
   for (const state of ["overdue", "waiting", "replied", "withdrawn", "open", "na", "unknown"]) {
-    assert.match(app, new RegExp("^\\\\s*" + state + ":\\\\s*\\\\{", "m"), state);
+    assert.ok(app.includes("  " + state + ": {"), state);
   }
-  assert.match(app, /const statusInfo = \\(key\\) => STATUS\\[key\\] \\|\\| STATUS\\.unknown/);
-  assert.doesNotMatch(app, /STATUS\\[(?:s|k)\\]/);
-  assert.match(app, /Reply received · not assessed/);
+  assert.ok(app.includes("const statusInfo = (key) => STATUS[key] || STATUS.unknown;"));
+  assert.ok(!app.includes("STATUS[s]") && !app.includes("STATUS[k]"));
+  assert.ok(app.includes("Reply received · not assessed"));
 });
