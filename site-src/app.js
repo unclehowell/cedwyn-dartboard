@@ -351,7 +351,7 @@ function renderLines() {
     const open = s === "overdue" ? " open" : "";
     const items = [...list].reverse().map((e) => `<li><span class="dir ${e.dir}">${e.dir === "s" ? "SENT" : e.auto ? "AUTO" : "REPLY"}</span>${fmt(e.d)} · <a href="${catUrl(e.id)}">${esc(e.s || "(no subject)")}</a>${e.via ? ` <em>(via ${esc(e.via)})</em>` : ""}${e.wd ? " · withdrawal" : ""}${e.rs ? " · resumed" : ""}${e.due ? ` · reply due ${fmt(e.due)}` : ""}</li>`).join("");
     return `<details${open}><summary><b>${order + 1} ${esc(R.label)}</b><span style="color:${statusInfo(s).colour}">${statusInfo(s).label}${list.length ? ` · ${list.length}` : ""}</span></summary>
-      <p class="basis">${esc(b.ramps[i].basis)}</p>${items ? `<ol reversed>${items}</ol>` : `<p class="none">${s === "na" ? "Not available for this kind of body." : "No email on this option yet."}</p>`}</details>`;
+      <p class="basis">${esc(b.ramps[i].basis)}</p>${items ? `<ol reversed>${items}</ol>` : `<p class="none">${s === "na" ? "Not available for this kind of body." : "No email mapped in this snapshot; non-email actions have not been assessed."}</p>`}</details>`;
   });
   $("#lines").innerHTML = parts.reverse().join("");
 }
