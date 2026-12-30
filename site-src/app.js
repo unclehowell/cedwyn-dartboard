@@ -18,7 +18,7 @@ const STATUS = {
   waiting: { label: "Awaiting reply", colour: "var(--waiting)", fill: "#f0a020", long: "Our latest message is waiting for a reply" },
   replied: { label: "Reply received · not assessed", colour: "var(--replied)", fill: "#8e82ba", long: "A non-automatic reply is recorded after our latest sent message; this metadata does not establish which questions it answered or whether the response was complete" },
   withdrawn: { label: "Withdrawn", colour: "var(--withdrawn)", fill: "#c9ccd2", long: "Closed by the requester (not the institution's outcome)" },
-  open: { label: "Open option", colour: "var(--open)", fill: "#26365f", long: "Available for this body, not used yet" },
+  open: { label: "No email recorded · verify", colour: "var(--open)", fill: "#757066", long: "No email mapped to this avenue in this dated snapshot. This does not establish that the avenue was unused or exhausted; check non-email actions and the underlying records." },
   na: { label: "Not available", colour: "var(--faint)", fill: "url(#hatch)", long: "This option does not apply to this kind of body" },
   unknown: { label: "Unmapped status · check record", colour: "var(--faint)", fill: "#49516a", long: "The renderer received an unrecognised status. Check the source record before relying on its status or colour." },
 };
@@ -201,7 +201,7 @@ function renderRamps() {
 function girder(svg, b, R, i, lane, s, { x0, x1, X, Y, W }) {
   const g = el("g", { class: "ramp" }, svg);
   const ya = Y(lane, x0), yb = Y(lane, x1);
-  const col = { overdue: "#c0363b", waiting: "#c27d10", replied: "#75649f", withdrawn: "#8e9199", open: "#2c3e6e", na: "url(#hatchR)" }[s] || "#49516a";
+  const col = { overdue: "#c0363b", waiting: "#c27d10", replied: "#75649f", withdrawn: "#8e9199", open: "#757066", na: "url(#hatchR)" }[s] || "#49516a";
   const pts = `${x0},${ya - GH / 2} ${x1},${yb - GH / 2} ${x1},${yb + GH / 2} ${x0},${ya + GH / 2}`;
   el("polygon", { points: pts, fill: col, stroke: s === "open" ? "#5a7bd8" : "#000", "stroke-width": s === "open" ? 0.8 : 0.4, "stroke-dasharray": s === "open" ? "4 2" : null }, g);
   const n = Math.round((x1 - x0) / 9);
@@ -361,7 +361,7 @@ function renderLegend() {
   const sw = (c, o = "") => `<svg viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" rx="1" fill="${c}" ${o}/></svg>`;
   const items = [
     [sw("#e5484d"), "Overdue"], [sw("#f0a020"), "Awaiting reply"], [sw("#8e82ba"), "Reply received · not assessed"], [sw("#c9ccd2"), "Withdrawn"],
-    [sw("#26365f", 'stroke="#5a7bd8" stroke-dasharray="3 2"'), "Open option"], [sw("#2a2e35"), "Not available"],
+    [sw("#757066"), "No email recorded · verify other actions"], [sw("#2a2e35"), "Not available"],
     [`<svg viewBox="0 0 16 16"><rect x="3" y="4.5" width="10" height="7" fill="#d7e5ff" stroke="#1b2a4a"/><path d="M3 4.5L8 8.5L13 4.5" fill="none" stroke="#1b2a4a"/></svg>`, "Email sent"],
     [`<svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="3" fill="#b8692a" stroke="#4a2509"/><line x1="3.5" y1="6.5" x2="12.5" y2="6.5" stroke="#4a2509"/><line x1="3.5" y1="9.5" x2="12.5" y2="9.5" stroke="#4a2509"/></svg>`, "Reply (faint: automatic)"],
     [`<svg viewBox="0 0 16 16"><line x1="5" y1="2" x2="5" y2="14" stroke="#ddd"/><path d="M5 2L13 4.5L5 7Z" fill="#fff"/></svg>`, "Withdrawal"],
@@ -383,7 +383,7 @@ function nextHint(b, i, s, list) {
     case "waiting": return clock && clock.due >= TODAY ? `Awaiting a reply; the statutory time runs to ${fmt(clock.due)}.` : `Awaiting a reply to the message of ${fmt(lastS?.d)} (no statutory clock on this line).`;
     case "replied": return `A non-automatic reply arrived on ${fmt(lastR?.d)}. This board cannot establish whether each question was answered or disclosure was complete.${nxt ? ` If the reply is incomplete or refuses information, the next option is ${nxt.R.label.toLowerCase()}.` : ""}`;
     case "withdrawn": return `Closed by the requester on ${fmt(lastS?.d)}. This is not the institution's outcome; the line can be resumed or refiled.`;
-    case "open": return "Available for this body and not used yet.";
+    case "open": return "No email is mapped to this avenue in this dated snapshot. This does not establish that it was unused or exhausted; verify physical actions, other channels and the underlying records.";
     default: return "This option does not apply to this kind of body.";
   }
 }
