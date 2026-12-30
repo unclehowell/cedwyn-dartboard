@@ -34,7 +34,7 @@ export const RAMPS = [
     basis: { public: "Information-rights tribunal where a statutory appeal exists · judicial review / other properly founded proceedings to challenge the institution's decision or failure to perform a legal duty. Not an application to set aside BP v Buckler [1987].", private: "A properly founded civil claim or pre-action disclosure route (e.g. CPR 31.16 where its conditions are met), directed at the institution's own conduct/duties; not an application to set aside BP v Buckler [1987].", oversight: "Judicial review or other properly founded proceedings concerning the body's own decision or failure to perform a legal duty; not an application to set aside BP v Buckler [1987]." } },
 ];
 
-/** Body-specific wording for the regulator ramp. *//** Body-specific wording for the regulator ramp. */
+/** Body-specific wording for the regulator ramp. */
 const REGULATOR_OVERRIDE = {
   "HM Land Registry": "HM Land Registry Independent Complaints Reviewer · ICO (FOIA s.50)",
   "Heneb (formerly GGAT) / Historic Environment Record": "ICO (EIR reg.18 where the HER is environmental information) · Charity Commission",
