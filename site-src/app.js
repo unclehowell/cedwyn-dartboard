@@ -113,7 +113,7 @@ function renderWheel() {
     b.st.forEach((s, k) => {
       const r1 = R_OUT - k * rw, r0 = r1 - rw;
       const p = el("path", { class: "cell", d: arc(r0, r1, a0, a1), fill: statusInfo(s).fill }, g);
-      p.addEventListener("click", (ev) => { ev.stopPropagation(); choose(i); openCell(b, k); });
+      p.addEventListener("click", (ev) => { ev.stopPropagation(); choose(i); openCell(b, k, true); });
     });
     const am = (a0 + a1) / 2;
     const t = el("text", { class: "num", x: (R_NUM * Math.cos(am)).toFixed(2), y: (R_NUM * Math.sin(am)).toFixed(2) }, g);
@@ -387,9 +387,9 @@ function nextHint(b, i, s, list) {
     default: return "This option does not apply to this kind of body.";
   }
 }
-function openCell(b, i) {
+function openCell(b, i, fromDartboard = false) {
   const R = db.ramps[i], s = b.st[i], list = b.events.filter((e) => e.ramp === R.key);
-  renderSelectedCell(b, i);
+  if (fromDartboard) renderSelectedCell(b, i);
   const threads = new Set(list.map((e) => e.thread)).size;
   const refs = [...new Set(list.flatMap((e) => e.refs || []))];
   show(`<p class="k">${b.n}. ${esc(b.name)}</p><h3 id="sheet-title">${i + 1} · ${esc(R.label)}</h3>
