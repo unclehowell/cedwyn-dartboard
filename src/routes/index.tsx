@@ -321,18 +321,59 @@ function RampRoadmap({ inst }: { inst: AvInstitution }) {
   );
 }
 
-/** Dartboard institution names → roadmap lane names (the manifest's wording). */
-function roadmapName(name: string) {
-  const n = name.toLowerCase();
-  if (n.includes("land registry")) return "HM Land Registry";
-  if (n.includes("cadw") || n.includes("welsh government")) return "Welsh Government / Cadw";
-  if (n.includes("south wales police")) return "South Wales Police";
-  if (n.includes("llandough")) return "Llandough Community Council";
-  if (n.includes("vale of glamorgan")) return "Vale of Glamorgan Council";
-  if (n.includes("national archives")) return "The National Archives";
-  if (n.includes("hmcts") || n.includes("courts")) return "Ministry of Justice / HMCTS";
-  if (n.includes("glamorgan archives")) return "Glamorgan Archives";
-  return name;
+/**
+ * Stable ramp IDs → the corresponding published roadmap lane IDs.
+ * An absent mapping is intentional: it must render an explicit no-match state,
+ * never retain the previous institution's lane.
+ */
+const ROADMAP_LANE_BY_RAMP_ID: Record<string, string> = {
+  hmlr: "hm-land-registry",
+  vale: "vale-of-glamorgan-council",
+  llandough: "llandough-community-council",
+  cadw: "welsh-government-cadw",
+  moj: "ministry-of-justice-hmcts",
+  swp: "south-wales-police",
+  cps: "crown-prosecution-service",
+  tna: "the-national-archives",
+  glamorgan: "glamorgan-archives",
+  museum: "amgueddfa-cymru-museum-wales",
+  nlw: "national-library-of-wales",
+  rcahmw: "rcahmw-royal-commission",
+  "dwr-cymru": "dwr-cymru-welsh-water",
+  heneb: "heneb-formerly-ggat-historic-environment-record",
+  bp: "bp",
+  persimmon: "persimmon-homes",
+  mod: "ministry-of-defence",
+  nactso: "counter-terrorism-policing-nactso",
+  "wales-office": "wales-office",
+  nio: "northern-ireland-office",
+  pmo: "prime-minister-s-office-cabinet-office",
+  os: "ordnance-survey",
+  "nhs-cav": "cardiff-and-vale-university-health-board",
+  rct: "coroner-s-service-rct-council",
+  "cardiff-reg": "cardiff-vale-register-office",
+  tfw: "transport-for-wales",
+  itv: "itv-archive",
+  linklaters: "linklaters",
+  cotswold: "cotswold-archaeology",
+  "postal-museum": "the-postal-museum",
+  "bona-vacantia": "government-legal-department-bona-vacantia",
+  "historic-england": "historic-england",
+  wlga: "local-government-association-wlga",
+  nrw: "natural-resources-wales",
+  lambeth: "church-of-england-archives-lambeth-palace-librar",
+  "bt-archives": "bt-archives",
+  defra: "defra",
+  "audit-wales": "audit-wales",
+  voa: "valuation-office-agency-hmrc",
+  "blake-morgan": "blake-morgan-llp",
+  "mount-stuart": "mount-stuart-bute-archive",
+  ads: "archaeology-data-service",
+  "hugh-james": "hugh-james-successor-to-john-loosemore-co",
+};
+function roadmapLaneId(inst: AvInstitution): string | null {
+  const stableId = inst.ramp?.id ?? inst.id;
+  return ROADMAP_LANE_BY_RAMP_ID[stableId] ?? null;
 }
 
 function Home() {
@@ -350,7 +391,7 @@ function Home() {
       <header className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <h1 className="text-lg font-semibold">Disclosure Dartboard</h1>
-          <span className="text-xs text-muted">v1.1.0 · 19 Dec 2026</span>
+          <span className="text-xs text-muted">v1.1.1 · 30 Dec 2026</span>
         </div>
         <div className="grid grid-cols-4 gap-2" role="group" aria-label="Board gauges">
           {[
@@ -366,7 +407,7 @@ function Home() {
             </button>
           ))}
         </div>
-        <p className="text-[11px] text-muted">Reconciled 19 Dec 2026 · tap a gauge for dataset dates</p>
+        <p className="text-[11px] text-muted">App repair · 30 Dec 2026. Data snapshots retain separate cut-off dates; this is not a live inbox. Tap a gauge for dataset dates.</p>
       </header>
       <section aria-label="Dartboard">
         <DartWheel
@@ -398,7 +439,7 @@ function Home() {
         ))}
       </div>
 
-      {view === "roadmap" && <RoadmapRamps preferName={roadmapName(inst.name)} />}
+      {view === "roadmap" && <RoadmapRamps preferLaneId={roadmapLaneId(inst)} selectionKey={inst.id} />}
 
       <section aria-label="Avenues game" hidden={view !== "ladder"}>
         <AvenueGame
