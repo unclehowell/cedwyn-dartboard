@@ -6,8 +6,11 @@ import { buildDb, rampStatus, keywordStage, isAuto, addWorkingDays, addOneMonth,
 const cfg = JSON.parse(readFileSync(new URL("../config/institutions.json", import.meta.url)));
 const row = (id, dt, dir, inst, subject, thread, msg) => [id, dt, dir, inst ? [inst] : [], "", subject, thread, 0, 26, 0, msg || "gm-" + id, "", 0, 0];
 
-test("eight ramps, preservation at the bottom and court at the top", () => {
-  assert.deepEqual(RAMPS.map((r) => r.key), ["preserve", "request", "chase", "review", "complaint", "regulator", "ombudsman", "court"]);
+test("eight rights/remedy rings run from initial request on the outside to court enforcement inside", () => {
+  assert.deepEqual(RAMPS.map((r) => r.key), ["request", "inspect", "preserve", "review", "complaint", "regulator", "ombudsman", "court"]);
+  assert.match(RAMPS[0].label, /FOI/);
+  assert.match(RAMPS[1].label, /Physical record check/);
+  assert.match(RAMPS[7].basis.public, /Not an application to set aside BP v Buckler/);
 });
 
 test("subject keywords place an email on its ramp", () => {
@@ -16,6 +19,8 @@ test("subject keywords place an email on its ramp", () => {
   assert.equal(keywordStage("Withdrawal of complaint — FOI2026/11260 / IR2026/06711"), "review"); // IR ref outranks the word complaint
   assert.equal(keywordStage("Complaint — Welsh Government handling of TO/HF/05677/26"), "complaint");
   assert.equal(keywordStage("Your email to the ICO - Case Reference IC-546505-W6P0"), "regulator");
+  assert.equal(keywordStage("Physical record check — archive box and catalogue label"), "inspect");
+  assert.equal(keywordStage("Follow-up: physical file inspection"), "inspect");
   assert.equal(keywordStage("BP Properties Ltd v Buckler [1987] EWCA Civ 2 — procedural enquiry"), "court");
   assert.equal(keywordStage("Records request — Lambeth Palace Library"), null);
 });
@@ -39,6 +44,19 @@ test("statutory clocks: 20 working days (bank holidays skipped) and one month", 
 test("official references are kept separate", () => {
   assert.deepEqual(refsIn("Year-end withdrawal — FOI26520, FOI26521, FOI26600").sort(), ["FOI26520", "FOI26521", "FOI26600"]);
   assert.ok(refsIn("Environmental Information Regulations 2004 - F261029 and FOI request - F261030").includes("F261030"));
+});
+
+test("a chase stays on the original request avenue and does not restart its statutory clock", () => {
+  const db = buildDb([
+    row("EV-1", "2026-09-01T10:00:00Z", "s", "Vale of Glamorgan Council", "FOI request — deed wallet", "t1"),
+    row("EV-2", "2026-09-03T10:00:00Z", "s", "Vale of Glamorgan Council", "Re: FOI request — clarification", "t1"),
+  ], cfg);
+  const b = db.bodies.find((x) => x.name === "Vale of Glamorgan Council");
+  assert.deepEqual(b.events.map((e) => e.ramp), ["request", "request"]);
+  assert.ok(b.events[0].due);
+  assert.equal(b.events[1].due, undefined);
+  assert.equal(rampStatus(b, "request", "2026-10-10"), "overdue");
+  assert.equal(b.events.some((e) => e.ramp === "chase"), false);
 });
 
 test("a thread's status: overdue, unassessed reply received, withdrawn, resumed", () => {
