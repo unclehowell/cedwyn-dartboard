@@ -20,7 +20,9 @@ const STATUS = {
   withdrawn: { label: "Withdrawn", colour: "var(--withdrawn)", fill: "#c9ccd2", long: "Closed by the requester (not the institution's outcome)" },
   open: { label: "Open option", colour: "var(--open)", fill: "#26365f", long: "Available for this body, not used yet" },
   na: { label: "Not available", colour: "var(--faint)", fill: "url(#hatch)", long: "This option does not apply to this kind of body" },
+  unknown: { label: "Unmapped status · check record", colour: "var(--faint)", fill: "#49516a", long: "The renderer received an unrecognised status. Check the source record before relying on its status or colour." },
 };
+const statusInfo = (key) => STATUS[key] || STATUS.unknown;
 const TYPE_LABEL = { public: "Public authority (FOIA / EIR)", private: "Private body (outside FOIA)", oversight: "Regulator, ombudsman or elected representative" };
 
 let db, bodies, sel = 0, zoom = 1;
@@ -116,7 +118,7 @@ function renderWheel() {
     const g = el("g", { class: "slice" + (i === sel ? " sel" : ""), tabindex: 0, role: "button", "aria-label": `${b.n}. ${b.name}: ${summary(b)}` }, svg);
     b.st.forEach((s, k) => {
       const r1 = R_OUT - k * rw, r0 = r1 - rw;
-      const p = el("path", { class: "cell", d: arc(r0, r1, a0, a1), fill: STATUS[s].fill }, g);
+      const p = el("path", { class: "cell", d: arc(r0, r1, a0, a1), fill: statusInfo(s).fill }, g);
       p.addEventListener("click", (ev) => { ev.stopPropagation(); choose(i); openCell(b, k); });
     });
     const am = (a0 + a1) / 2;
@@ -138,7 +140,7 @@ function renderWheel() {
 function summary(b) {
   const c = {};
   b.st.forEach((s) => (c[s] = (c[s] || 0) + 1));
-  return Object.entries(c).map(([k, v]) => `${v} ${STATUS[k].label.toLowerCase()}`).join(", ");
+  return Object.entries(c).map(([k, v]) => `${v} ${statusInfo(k).label.toLowerCase()}`).join(", ");
 }
 
 /* --------------------------------------------------------------------------------------------------------- ramps */
@@ -245,9 +247,9 @@ function girder(svg, b, R, i, s, { x0, x1, X, Y, W }) {
   lab.textContent = `${i + 1} ${R.label}`;
   const used = b.events.filter((e) => e.ramp === R.key);
   const out = used.filter((e) => e.dir === "s").length, back = used.filter((e) => e.dir === "r").length;
-  const st = el("text", { class: "ramp-st", x: x0 + 1 + lab.getComputedTextLength?.() + 5 || 120, y: yl, fill: STATUS[s].colour }, g);
-  st.textContent = `${STATUS[s].label}${used.length ? ` · ${out} out · ${back} back` : ""}`;
-  const hit = el("rect", { class: "hit", x: x0, y: yl - 9, width: 240, height: 12, tabindex: 0, role: "button", "aria-label": `${R.label}: ${STATUS[s].label}` }, g);
+  const st = el("text", { class: "ramp-st", x: x0 + 1 + lab.getComputedTextLength?.() + 5 || 120, y: yl, fill: statusInfo(s).colour }, g);
+  st.textContent = `${statusInfo(s).label}${used.length ? ` · ${out} out · ${back} back` : ""}`;
+  const hit = el("rect", { class: "hit", x: x0, y: yl - 9, width: 240, height: 12, tabindex: 0, role: "button", "aria-label": `${R.label}: ${statusInfo(s).label}` }, g);
   const open = () => openCell(b, i);
   hit.addEventListener("click", open);
   hit.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
@@ -363,7 +365,7 @@ function renderHead() {
   const order = ["overdue", "waiting", "replied", "withdrawn", "open", "na"];
   $("#inst-head").innerHTML = `<h2>${b.n}. ${esc(b.name)}</h2>
     <p>${esc(TYPE_LABEL[b.type] || b.type)}${b.regime ? ` · ${esc(b.regime)}` : ""} · ${b.sent} sent · ${b.recv} received · ${fmt(b.first)} – ${fmt(b.last)}</p>
-    <div class="chips">${order.filter((s) => c[s]).map((s) => `<span class="chip ${s}">${c[s]} ${STATUS[s].label.toLowerCase()}</span>`).join("")}</div>`;
+    <div class="chips">${order.filter((s) => c[s]).map((s) => `<span class="chip ${s}">${c[s]} ${statusInfo(s).label.toLowerCase()}</span>`).join("")}</div>`;
   location.replace(`#${b.slug}`);
 }
 function renderLines() {
@@ -372,7 +374,7 @@ function renderLines() {
     const s = b.st[i], list = b.events.filter((e) => e.ramp === R.key);
     const open = s === "overdue" ? " open" : "";
     const items = [...list].reverse().map((e) => `<li><span class="dir ${e.dir}">${e.dir === "s" ? "SENT" : e.auto ? "AUTO" : "REPLY"}</span>${fmt(e.d)} · <a href="${catUrl(e.id)}">${esc(e.s || "(no subject)")}</a>${e.via ? ` <em>(via ${esc(e.via)})</em>` : ""}${e.wd ? " · withdrawal" : ""}${e.rs ? " · resumed" : ""}${e.due ? ` · reply due ${fmt(e.due)}` : ""}</li>`).join("");
-    return `<details${open}><summary><b>${i + 1} ${esc(R.label)}</b><span style="color:${STATUS[s].colour}">${STATUS[s].label}${list.length ? ` · ${list.length}` : ""}</span></summary>
+    return `<details${open}><summary><b>${i + 1} ${esc(R.label)}</b><span style="color:${statusInfo(s).colour}">${statusInfo(s).label}${list.length ? ` · ${list.length}` : ""}</span></summary>
       <p class="basis">${esc(b.ramps[i].basis)}</p>${items ? `<ol reversed>${items}</ol>` : `<p class="none">${s === "na" ? "Not available for this kind of body." : "No email on this option yet."}</p>`}</details>`;
   });
   $("#lines").innerHTML = parts.reverse().join("");
@@ -412,7 +414,7 @@ function openCell(b, i) {
   const threads = new Set(list.map((e) => e.thread)).size;
   const refs = [...new Set(list.flatMap((e) => e.refs || []))];
   show(`<p class="k">${b.n}. ${esc(b.name)}</p><h3 id="sheet-title">${i + 1} · ${esc(R.label)}</h3>
-    <p><span class="chip ${s}">${STATUS[s].label}</span> ${esc(STATUS[s].long)}.</p>
+    <p><span class="chip ${s}">${statusInfo(s).label}</span> ${esc(statusInfo(s).long)}.</p>
     <p>${esc(nextHint(b, i, s, list))}</p>
     <p class="k">Legal or practical basis</p><p>${esc(b.ramps[i].basis)}</p>
     ${list.length ? `<p class="k">On this option</p><p>${list.filter((e) => e.dir === "s").length} sent · ${list.filter((e) => e.dir === "r").length} received · ${threads} conversation${threads > 1 ? "s" : ""}${refs.length ? ` · refs ${esc(refs.slice(0, 8).join(", "))}` : ""}</p>
