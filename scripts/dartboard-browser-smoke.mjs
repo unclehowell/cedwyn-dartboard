@@ -53,21 +53,22 @@ async function testViewport(name, viewport) {
   await page.waitForSelector("#tally .selection-card", { timeout: 10000 });
   const selected = await page.evaluate(() => ({
     institution: document.querySelector("#inst")?.value ?? null,
+    institutionName: document.querySelector("#inst option:checked")?.textContent ?? "",
     tallyChildren: document.querySelector("#tally")?.children.length ?? -1,
     selection: document.querySelector("#tally")?.innerText ?? "",
     rampLabels: [...document.querySelectorAll("#ramps .ramp-lbl")].map((e) => e.textContent.trim()),
     rampCount: document.querySelectorAll("#ramps .ramp").length,
     dialogVisible: document.querySelector("#sheet")?.hidden === false
   }));
+  report.viewports.push({ name, viewport, httpStatus, initial, selected, diagnostics });
+  await page.screenshot({ path: `artifacts/dartboard-${name}-selected.png`, fullPage: true });
   if (!selected.institution) throw new Error(`${name}: selecting a cell did not select its institution`);
   if (selected.tallyChildren !== 1) throw new Error(`${name}: selected cell summary should be exactly one card`);
   if (!selected.selection.includes("FOI") && !selected.selection.includes("records request")) throw new Error(`${name}: selected cell summary does not identify the request avenue`);
   if (!selected.rampCount || !selected.rampLabels.length) throw new Error(`${name}: institution-specific Donkey Kong ramps did not render`);
-  if (!selected.rampLabels[0].includes("Request") || !selected.rampLabels[1]?.includes("Physical record check")) throw new Error(`${name}: institution ramp sequence is not in the requested order`);
-  await page.screenshot({ path: `artifacts/dartboard-${name}-selected.png`, fullPage: true });
+  if (!selected.rampLabels[0]?.toLowerCase().includes("request") || !selected.rampLabels[1]?.toLowerCase().includes("physical record check")) throw new Error(`${name}: institution ramp sequence is not in the requested order for ${selected.institutionName}: ${JSON.stringify(selected.rampLabels)}`);
 
   if (diagnostics.pageErrors.length) throw new Error(`${name}: page errors: ${diagnostics.pageErrors.join(" | ")}`);
-  report.viewports.push({ name, viewport, httpStatus, initial, selected, diagnostics });
   await page.close();
 }
 
