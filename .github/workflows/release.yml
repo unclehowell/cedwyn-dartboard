@@ -64,7 +64,7 @@ jobs:
             for (const [i, row] of payload.records.entries()) {
               if (!Array.isArray(row) || row.length !== 14)
                 throw new Error(`append ${n} row ${i + 1}: expected 14 fields`);
-              const match = /^EV-(\\d+)$/.exec(String(row[0] || ''));
+              const match = /^EV-(\d+)$/.exec(String(row[0] || ''));
               if (!match) throw new Error(`append ${n} row ${i + 1}: invalid evidence id ${row[0]}`);
               const id = Number(match[1]);
               if (seen.has(row[0])) throw new Error(`duplicate evidence id ${row[0]}`);
