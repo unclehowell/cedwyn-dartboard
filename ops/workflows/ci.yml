@@ -36,3 +36,28 @@ jobs:
         run: node scripts/build-site.mjs
       - name: Page scripts parse
         run: node --check site/app.js && node --check site/dartboard-db.js
+  browser-preview:
+    needs: dartboard-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Verify the deployed PR preview at desktop and mobile sizes
+        run: node scripts/dartboard-browser-smoke.mjs
+        env:
+          DARTBOARD_URL: https://fix-roadmap-rights-model-iss.cedwyn-dartboard.pages.dev/
+      - name: Save screenshots and browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dartboard-roadmap-browser-evidence
+          path: artifacts/
+          if-no-files-found: warn
