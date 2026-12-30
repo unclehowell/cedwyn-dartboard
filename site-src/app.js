@@ -223,11 +223,9 @@ function girder(svg, b, R, i, lane, s, { x0, x1, X, Y, W }) {
   }
   const yl = Y(lane, x0) + GH / 2 + 10;
   const lab = el("text", { class: "ramp-lbl", x: x0 + 1, y: yl }, g);
-  lab.textContent = `${lane + 1} ${R.label}`;
-  const used = b.events.filter((e) => e.ramp === R.key);
-  const out = used.filter((e) => e.dir === "s").length, back = used.filter((e) => e.dir === "r").length;
-  const st = el("text", { class: "ramp-st", x: x0 + 1 + lab.getComputedTextLength?.() + 5 || 120, y: yl, fill: statusInfo(s).colour }, g);
-  st.textContent = `${statusInfo(s).label}${used.length ? ` · ${out} out · ${back} back` : ""}`;
+  lab.textContent = `${lane + 1} ${R.short || R.label}`;
+  const st = el("text", { class: "ramp-st", x: x1 - 4, y: yl, "text-anchor": "end", fill: statusInfo(s).colour }, g);
+  st.textContent = statusInfo(s).label;
   const hit = el("rect", { class: "hit", x: x0, y: yl - 9, width: 240, height: 12, tabindex: 0, role: "button", "aria-label": `${R.label}: ${statusInfo(s).label}` }, g);
   const open = () => openCell(b, i);
   hit.addEventListener("click", open);
