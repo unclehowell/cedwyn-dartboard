@@ -16,6 +16,12 @@ on:
       - 'data/core/records/emails/index-append-30.json'
       - 'data/core/records/emails/index-append-31.json'
       - 'data/core/records/emails/index-append-32.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.version'
+      - 'CHANGELOG.md'
+      - '.github/workflows/release.yml'
   schedule:
     - cron: '0 * * * *'
   workflow_dispatch:
@@ -36,14 +42,45 @@ jobs:
       - name: Require the current catalogue append parts 26–32
         run: |
           set -euo pipefail
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-26.json -o /tmp/email-26.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-27.json -o /tmp/email-27.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-28.json -o /tmp/email-28.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-29.json -o /tmp/email-29.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-30.json -o /tmp/email-30.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-31.json -o /tmp/email-31.json
-          curl -fsS https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-32.json -o /tmp/email-32.json
-          node -e "const expected={26:181,27:181,28:14,29:10,30:17,31:8,32:38}; for (const [n,count] of Object.entries(expected)) { const x=require('/tmp/email-'+n+'.json'); if (!Array.isArray(x.records) || x.records.length !== count) throw new Error('append '+n+' expected '+count+' rows'); }"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-26.json -o /tmp/email-26.json
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-27.json -o /tmp/email-27.json
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-28.json -o /tmp/email-28.json
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-29.json -o /tmp/email-29.json
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-30.json -o /tmp/email-30.json
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-31.json -o /tmp/email-31.json
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 2 https://raw.githubusercontent.com/unclehowell/bucklerfamily-estate/main/data/core/records/emails/index-append-32.json -o /tmp/email-32.json
+          node <<'NODE'
+          const fs = require('node:fs');
+          const parts = [26,27,28,29,30,31,32];
+          const seen = new Set();
+          let previousId = 0;
+          let total = 0;
+          for (const n of parts) {
+            const file = `/tmp/email-${n}.json`;
+            const payload = JSON.parse(fs.readFileSync(file, 'utf8'));
+            if (!payload || !Array.isArray(payload.records) || payload.records.length === 0)
+              throw new Error(`append ${n}: records must be a non-empty array`);
+            let first = null, last = null;
+            for (const [i, row] of payload.records.entries()) {
+              if (!Array.isArray(row) || row.length !== 14)
+                throw new Error(`append ${n} row ${i + 1}: expected 14 fields`);
+              const match = /^EV-(\\d+)$/.exec(String(row[0] || ''));
+              if (!match) throw new Error(`append ${n} row ${i + 1}: invalid evidence id ${row[0]}`);
+              const id = Number(match[1]);
+              if (seen.has(row[0])) throw new Error(`duplicate evidence id ${row[0]}`);
+              if (id <= previousId) throw new Error(`append ids are not strictly increasing at ${row[0]}`);
+              if (typeof row[1] !== 'string' || Number.isNaN(Date.parse(row[1])))
+                throw new Error(`append ${n} row ${i + 1}: invalid timestamp`);
+              if (!['s','r'].includes(row[2])) throw new Error(`append ${n} row ${i + 1}: invalid direction`);
+              if (!Array.isArray(row[3]) || typeof row[5] !== 'string')
+                throw new Error(`append ${n} row ${i + 1}: invalid correspondent/subject fields`);
+              seen.add(row[0]); previousId = id; total++;
+              first ||= row[0]; last = row[0];
+            }
+            console.log(`append ${n}: ${payload.records.length} rows (${first}–${last})`);
+          }
+          console.log(`validated ${parts.length} append files, ${total} rows, ${seen.size} unique ids`);
+          NODE
       - name: Version and tag
         id: v
         run: |
@@ -52,7 +89,7 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
           if git rev-parse -q --verify "refs/tags/v$V" >/dev/null; then echo "exists=1" >> "$GITHUB_OUTPUT"; else echo "exists=0" >> "$GITHUB_OUTPUT"; fi
       - name: Test and build
-        if: steps.v.outputs.exists == '0'
+        if: github.event_name == 'pull_request' || steps.v.outputs.exists == '0'
         run: |
           set -euo pipefail
           node --test scripts/dartboard-db.test.mjs
@@ -61,13 +98,13 @@ jobs:
           (cd site && zip -qr "../dartboard-site-v${{ steps.v.outputs.version }}.zip" .)
           cp site/data/dartboard-db.json "dartboard-db-v${{ steps.v.outputs.version }}.json"
       - name: Release notes from CHANGELOG
-        if: steps.v.outputs.exists == '0'
+        if: github.event_name != 'pull_request' && steps.v.outputs.exists == '0'
         run: |
           V='${{ steps.v.outputs.version }}'
           awk -v v="$V" 'BEGIN{p=0} /^## \[/{ if(p) exit; if(index($0,"["v"]")) p=1 } p' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Release $V" > notes.md
       - name: Create release
-        if: steps.v.outputs.exists == '0'
+        if: github.event_name != 'pull_request' && steps.v.outputs.exists == '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
