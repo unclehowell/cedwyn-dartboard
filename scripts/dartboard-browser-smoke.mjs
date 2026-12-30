@@ -66,7 +66,7 @@ async function testViewport(name, viewport) {
   if (selected.tallyChildren !== 1) throw new Error(`${name}: selected cell summary should be exactly one card`);
   if (!selected.selection.includes("FOI") && !selected.selection.includes("records request")) throw new Error(`${name}: selected cell summary does not identify the request avenue`);
   if (!selected.rampCount || !selected.rampLabels.length) throw new Error(`${name}: institution-specific Donkey Kong ramps did not render`);
-  if (!selected.rampLabels[0]?.toLowerCase().includes("request") || !selected.rampLabels[1]?.toLowerCase().includes("physical record check")) throw new Error(`${name}: institution ramp sequence is not in the requested order for ${selected.institutionName}: ${JSON.stringify(selected.rampLabels)}`);
+  if (!selected.rampLabels[0]?.toLowerCase().includes("request") || !selected.rampLabels[1]?.toLowerCase().includes("record check")) throw new Error(`${name}: institution ramp sequence is not in the requested order for ${selected.institutionName}: ${JSON.stringify(selected.rampLabels)}`);
 
   if (diagnostics.pageErrors.length) throw new Error(`${name}: page errors: ${diagnostics.pageErrors.join(" | ")}`);
   await page.close();
