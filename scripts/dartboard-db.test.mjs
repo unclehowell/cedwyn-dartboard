@@ -90,6 +90,11 @@ test("later replies remain unassessed and the public page explains its evidence 
   assert.match(app, /No email recorded · verify/);
   assert.match(app, /does not establish that it was unused or exhausted/);
   assert.doesNotMatch(app, /Available for this body and not used yet/);
+  assert.match(app, /sel = -1/);
+  assert.match(app, /No global counters or unsolicited institution selection/);
+  assert.match(app, /if \(fromDartboard\) renderSelectedCell/);
+  assert.match(app, /STALE SNAPSHOT/);
+  assert.match(page, /physical record check → preservation → internal review/);
   assert.match(app, /cannot establish whether each question was answered or disclosure was complete/);
   assert.doesNotMatch(app, /label: "Answered"/);
   assert.match(page, /correspondence-level snapshot only/i);
