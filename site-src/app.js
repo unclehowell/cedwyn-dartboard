@@ -25,7 +25,7 @@ const STATUS = {
 const statusInfo = (key) => STATUS[key] || STATUS.unknown;
 const TYPE_LABEL = { public: "Public authority (FOIA / EIR)", private: "Private body (outside FOIA)", oversight: "Regulator, ombudsman or elected representative" };
 
-let db, bodies, sel = 0, zoom = 1;
+let db, bodies, sel = -1, zoom = 1;
 
 function el(tag, attrs = {}, parent) {
   const n = document.createElementNS(NS, tag);
@@ -49,32 +49,26 @@ async function load() {
 
 /* ---------------------------------------------------------------------------------------------------------- tally */
 function renderTally() {
-  const c = { overdue: 0, waiting: 0, replied: 0, open: 0, withdrawn: 0 };
-  let sent = 0, recv = 0;
-  for (const b of bodies) {
-    for (const s of b.st) if (s in c) c[s]++;
-    sent += b.sent; recv += b.recv;
-  }
-  const red = bodies.filter((b) => b.st.includes("overdue")).length;
-  const wd = bodies.reduce((n, b) => n + b.events.filter((e) => e.dir === "s" && e.wd && !e.via).length, 0);
-  const rs = bodies.reduce((n, b) => n + b.events.filter((e) => e.dir === "s" && e.rs && !e.via).length, 0);
-  const rec = db.reconciliation || {};
-  $("#tally").innerHTML = `
-    <div class="tile"><b>${bodies.length}</b><span>registered institutions</span></div>
-    <div class="tile overdue"><b>${c.overdue}</b><span>lines overdue · ${red} bodies</span></div>
-    <div class="tile waiting"><b>${c.waiting}</b><span>lines awaiting a reply</span></div>
-    <div class="tile open"><b>${c.open}</b><span>options not yet used</span></div>
-    <p class="tally-note">${rec.uniqueSent ?? sent} unique emails sent · ${rec.uniqueReceived ?? recv} received since Jan 2025 (${sent} sent and ${recv} received institution attributions; a message to several bodies counts once per body) · ${c.replied} lines with a later reply · not assessed · ${wd} withdrawal emails sent, ${rs} lines asked to resume. Remainder: ${rec.unassigned ?? 0} unassigned, ${rec.unknownEvents ?? 0} events for ${rec.unknownNames ?? 0} unregistered names/domains not counted as institutions.</p>`;
+  // No global counters or unsolicited institution selection above the board.
+  // This space is reserved for the one cell the visitor explicitly selects.
+  $("#tally").innerHTML = "";
   const latest = db.source.latestEmail?.slice(0, 10);
   const catalogueUpdated = db.source.updated?.slice(0, 10);
-  $("#lede").textContent = `v1.2.1 · catalogue updated ${fmt(catalogueUpdated)}`;
-  $("#fresh").textContent = `latest email ${fmt(latest)} · catalogue updated ${fmt(catalogueUpdated)} · status projected to ${fmt(TODAY)} from this dated snapshot, not a live inbox · snapshot built ${fmt(db.built?.slice(0, 10))} · tap a gauge for detail`;
-  document.querySelectorAll("#tally .tile").forEach((t) => { t.setAttribute("role", "button"); t.setAttribute("tabindex", "0"); t.style.cursor = "pointer";
-    const open = () => { $("#sheet-body").innerHTML = `<h2 id="sheet-title">Where things stand</h2><p>${sent} emails sent · ${recv} received since Jan 2025 · ${c.replied} lines with a later reply · not assessed · ${wd} withdrawal emails, ${rs} lines asked to resume.</p><p>Catalogue updated ${fmt(catalogueUpdated)}; latest email ${fmt(latest)}; snapshot built ${fmt(db.built?.slice(0,10))}; status projected to ${fmt(TODAY)}. Preservation holds and draft gate are dated separately and are not part of these totals.</p><p>A later reply is not proof that every question was answered. This metadata view cannot assess completeness; check the full thread. Silence and “not held” are not admissions or proof of destruction.</p>`; $("#sheet").hidden = false; };
-    t.addEventListener("click", open); t.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); }); });
+  $("#lede").textContent = `v1.2.2 · catalogue updated ${fmt(catalogueUpdated)}`;
+  const stale = catalogueUpdated && catalogueUpdated < TODAY;
+  $("#fresh").textContent = `${stale ? "STALE SNAPSHOT — " : ""}latest email ${fmt(latest)} · catalogue updated ${fmt(catalogueUpdated)} · statuses projected to ${fmt(TODAY)} from a dated metadata snapshot, not a live inbox · snapshot built ${fmt(db.built?.slice(0, 10))}${stale ? " · later correspondence and actions may be missing" : ""}`;
+  $("#fresh").classList.toggle("stale", !!stale);
   $("#build-line").textContent = `Database ${db.schema}, built ${db.built?.replace("T", " ").slice(0, 16)} UTC from ${db.source.rows} catalogue email rows (${db.source.from || "catalogue"}).`;
 }
-
+function renderSelectedCell(b, i) {
+  const R = db.ramps[i], s = b.st[i];
+  $("#tally").innerHTML = `<article class="selection-card" aria-live="polite">
+    <strong>${b.n}. ${esc(b.name)} · ${i + 1}. ${esc(R.label)}</strong>
+    <span class="chip ${s}">${statusInfo(s).label}</span>
+    <p>${esc(statusInfo(s).long)}</p>
+    <p class="selection-basis">${esc(b.ramps[i].basis)}</p>
+  </article>`;
+}
 /* ---------------------------------------------------------------------------------------------------------- wheel */
 const R_BULL = 44, R_OUT = 172, R_NUM = 180, R_GRP = 190;
 function arc(r0, r1, a0, a1) {
@@ -130,12 +124,14 @@ function renderWheel() {
   // ring guides + bull
   for (let k = 0; k <= rings; k++) el("circle", { r: R_OUT - k * rw, fill: "none", stroke: "#0f1115", "stroke-width": 0.8 }, svg);
   el("circle", { r: R_BULL, fill: "#14171d", stroke: "#c9a24a", "stroke-width": 1.2 }, svg);
-  const b = bodies[sel];
-  const t1 = el("text", { class: "bull-t", y: -12 }, svg); t1.textContent = `${b.n}`;
-  const t2 = el("text", { class: "bull-s", y: 1 }, svg); t2.textContent = (b.short || b.name).slice(0, 18);
-  const st = b.st.filter((s) => s !== "na" && s !== "open").length;
-  const t3 = el("text", { class: "bull-s", y: 12 }, svg); t3.textContent = `${st} of ${b.st.filter((s) => s !== "na").length} options used`;
-  const t4 = el("text", { class: "bull-s", y: 22 }, svg); t4.textContent = b.st.includes("overdue") ? "overdue line" : b.st.includes("waiting") ? "awaiting reply" : "";
+  if (sel >= 0) {
+    const b = bodies[sel];
+    const t1 = el("text", { class: "bull-t", y: -12 }, svg); t1.textContent = `${b.n}`;
+    const t2 = el("text", { class: "bull-s", y: 1 }, svg); t2.textContent = (b.short || b.name).slice(0, 18);
+    const st = b.st.filter((s) => s !== "na" && s !== "open").length;
+    const t3 = el("text", { class: "bull-s", y: 12 }, svg); t3.textContent = `${st} of ${b.st.filter((s) => s !== "na").length} options used`;
+    const t4 = el("text", { class: "bull-s", y: 22 }, svg); t4.textContent = b.st.includes("overdue") ? "overdue line" : b.st.includes("waiting") ? "awaiting reply" : "";
+  }
 }
 function summary(b) {
   const c = {};
@@ -149,52 +145,42 @@ const T0 = Date.UTC(2025, 0, 1), T1 = Date.UTC(2028, 0, 1);
 function tOf(d) { return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); }
 
 function renderRamps() {
+  if (sel < 0) { const svg = $("#ramps"); svg.replaceChildren(svg.querySelector("title")); svg.setAttribute("viewBox", "0 0 360 100"); svg.style.width = "100%"; return; }
   const b = bodies[sel];
   const svg = $("#ramps");
   svg.querySelectorAll(":scope > :not(title)").forEach((n) => n.remove());
-  const W = W0 * zoom, N = db.ramps.length, H = TOP + N * RH + BOTTOM;
+  // Only draw avenues applicable to this institution; their visual order is its actual escalation sequence.
+  const lanes = db.ramps.map((R, i) => ({ R, i })).filter(({ i }) => b.ramps[i].applicable);
+  const W = W0 * zoom, N = lanes.length, H = TOP + N * RH + BOTTOM;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.style.width = zoom === 1 ? "100%" : `${zoom * 100}%`;
   const x0 = PAD_L, x1 = W - PAD_R;
   const X = (d) => x0 + ((tOf(d) - T0) / (T1 - T0)) * (x1 - x0);
-  const yMid = (i) => H - BOTTOM - i * RH - GH; // ramp 0 is the bottom girder
-  const Y = (i, x) => yMid(i) + TILT / 2 - (TILT * (x - x0)) / (x1 - x0); // right end (2027) higher
+  const yMid = (lane) => H - BOTTOM - lane * RH - GH;
+  const Y = (lane, x) => yMid(lane) + TILT / 2 - (TILT * (x - x0)) / (x1 - x0);
   const defs = el("defs", {}, svg);
   const pat = el("pattern", { id: "hatchR", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
   el("rect", { width: 5, height: 5, fill: "#22262d" }, pat);
   el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#3a3f48", "stroke-width": 2 }, pat);
-
-  // year bands behind everything
   for (let y = 2025; y <= 2027; y++) {
     const a = X(`${y}-01-01`), z = X(`${y + 1}-01-01`);
     el("rect", { x: a, y: 0, width: z - a, height: H, fill: y % 2 ? "#0b0d12" : "#090a0e" }, svg);
   }
-
   const st = b.st;
-  // ladders: between consecutive applicable ramps, at the date the upper option was first used (dashed at today if unused)
-  const appl = db.ramps.map((_, i) => b.ramps[i].applicable);
-  let prev = appl.indexOf(true);
-  for (let i = prev + 1; i < N; i++) {
-    if (!appl[i]) continue;
-    const firstUp = b.events.find((e) => e.ramp === db.ramps[i].key);
+  // Preservation can be requested urgently and in parallel; the ladder shows the institution-specific route order.
+  for (let lane = 1; lane < N; lane++) {
+    const { R } = lanes[lane];
+    const firstUp = b.events.find((e) => e.ramp === R.key);
     const used = !!firstUp;
     const xd = used ? Math.max(x0 + 14, Math.min(x1 - 14, X(firstUp.d))) : Math.max(x0 + 14, Math.min(x1 - 14, X(TODAY)));
-    ladder(svg, xd, Y(i, xd) + GH / 2, Y(prev, xd) - GH / 2, used);
-    prev = i;
+    ladder(svg, xd, Y(lane, xd) + GH / 2, Y(lane - 1, xd) - GH / 2, used);
   }
-
-  db.ramps.forEach((R, i) => girder(svg, b, R, i, st[i], { x0, x1, X, Y, W }));
-
-  // today
+  lanes.forEach(({ R, i }, lane) => girder(svg, b, R, i, lane, st[i], { x0, x1, X, Y, W }));
   const xt = X(TODAY);
   el("line", { x1: xt, y1: TOP - 18, x2: xt, y2: H - 6, stroke: "#ffffff", "stroke-width": 0.8, "stroke-dasharray": "3 3", opacity: 0.55 }, svg);
   const tt = el("text", { class: "today-t", x: xt, y: TOP - 21, "text-anchor": "middle" }, svg);
   tt.textContent = `today ${fmt(TODAY).slice(0, -5)}`;
-
-  // events
-  db.ramps.forEach((R, i) => events(svg, b, R, i, { X, Y, zoom }));
-
-  // the institution at the top (an original pixel ape), with its replies stacked beside it; the climber on the highest rung reached
+  lanes.forEach(({ R, i }, lane) => events(svg, b, R, i, lane, { X, Y, zoom }));
   const replies = b.events.filter((e) => e.dir === "r" && !e.via).length;
   const kx = x1 - 34, ky = Y(N - 1, x1 - 34) - GH / 2 - 30;
   ape(svg, kx, ky);
@@ -206,45 +192,38 @@ function renderRamps() {
     barrel(g, kx - 4, Y(N - 1, kx - 4) - GH / 2 - 4.5, 1);
   }
   let top = -1, lastE = null;
-  b.events.forEach((e) => { const k = db.ramps.findIndex((r) => r.key === e.ramp); if (k > top || (k === top && e.t > lastE.t)) { top = k; lastE = e; } });
-  if (lastE) { const cx = Math.max(x0 + 6, Math.min(x1 - 50, X(lastE.d))); climber(svg, cx + 8, Y(top, cx + 8) - GH / 2 - 15); }
-
+  b.events.forEach((e) => { const k = lanes.findIndex((lane) => lane.R.key === e.ramp); if (k > top || (k === top && lastE && e.t > lastE.t)) { top = k; lastE = e; } });
+  if (lastE && top >= 0) { const cx = Math.max(x0 + 6, Math.min(x1 - 50, X(lastE.d))); climber(svg, cx + 8, Y(top, cx + 8) - GH / 2 - 15); }
   const sc = $("#ramps-scroll");
   if (zoom > 1) sc.scrollLeft = Math.max(0, (xt / W) * sc.scrollWidth - sc.clientWidth * 0.7);
 }
 
-function girder(svg, b, R, i, s, { x0, x1, X, Y, W }) {
+function girder(svg, b, R, i, lane, s, { x0, x1, X, Y, W }) {
   const g = el("g", { class: "ramp" }, svg);
-  const ya = Y(i, x0), yb = Y(i, x1);
-  const applicable = b.ramps[i].applicable;
-  const col = { overdue: "#c0363b", waiting: "#c27d10", replied: "#75649f", withdrawn: "#8e9199", open: "#2c3e6e", na: "url(#hatchR)" }[s];
+  const ya = Y(lane, x0), yb = Y(lane, x1);
+  const col = { overdue: "#c0363b", waiting: "#c27d10", replied: "#75649f", withdrawn: "#8e9199", open: "#2c3e6e", na: "url(#hatchR)" }[s] || "#49516a";
   const pts = `${x0},${ya - GH / 2} ${x1},${yb - GH / 2} ${x1},${yb + GH / 2} ${x0},${ya + GH / 2}`;
   el("polygon", { points: pts, fill: col, stroke: s === "open" ? "#5a7bd8" : "#000", "stroke-width": s === "open" ? 0.8 : 0.4, "stroke-dasharray": s === "open" ? "4 2" : null }, g);
-  if (applicable) {
-    // girder lattice: alternating struts, the arcade look
-    const n = Math.round((x1 - x0) / 9);
-    let d = "";
-    for (let k = 0; k < n; k++) {
-      const xa = x0 + (k * (x1 - x0)) / n, xb = x0 + ((k + 1) * (x1 - x0)) / n;
-      const yta = Y(i, xa) - GH / 2 + 1.2, ytb = Y(i, xb) - GH / 2 + 1.2, yba = Y(i, xa) + GH / 2 - 1.2, ybb = Y(i, xb) + GH / 2 - 1.2;
-      d += k % 2 ? `M${xa} ${yta}L${xb} ${ybb}` : `M${xa} ${yba}L${xb} ${ytb}`;
-    }
-    el("path", { d, stroke: "rgba(0,0,0,.35)", "stroke-width": 0.9, fill: "none" }, g);
+  const n = Math.round((x1 - x0) / 9);
+  let d = "";
+  for (let k = 0; k < n; k++) {
+    const xa = x0 + (k * (x1 - x0)) / n, xb = x0 + ((k + 1) * (x1 - x0)) / n;
+    const yta = Y(lane, xa) - GH / 2 + 1.2, ytb = Y(lane, xb) - GH / 2 + 1.2, yba = Y(lane, xa) + GH / 2 - 1.2, ybb = Y(lane, xb) + GH / 2 - 1.2;
+    d += k % 2 ? `M${xa} ${yta}L${xb} ${ybb}` : `M${xa} ${yba}L${xb} ${ytb}`;
   }
-  // date placemarkers on every girder: a tick each month, a taller tick and the year at each new year, quarter letters
+  el("path", { d, stroke: "rgba(0,0,0,.35)", "stroke-width": 0.9, fill: "none" }, g);
   for (let y = 2025; y <= 2027; y++) {
     for (let m = 0; m < 12; m++) {
-      const d = `${y}-${String(m + 1).padStart(2, "0")}-01`, x = X(d), yy = Y(i, x);
+      const d = `${y}-${String(m + 1).padStart(2, "0")}-01`, x = X(d), yy = Y(lane, x);
       const big = m === 0, q = m % 3 === 0;
       el("line", { x1: x, y1: yy - GH / 2, x2: x, y2: yy + GH / 2 + (big ? 4 : q ? 2 : 0), stroke: big ? "#f3e6c2" : "rgba(255,255,255,.35)", "stroke-width": big ? 0.9 : 0.5 }, g);
       if (big) { const t = el("text", { class: "yr", x: x + 2, y: yy + 2.4 }, g); t.textContent = y; }
       else if (q && W > 500) { const t = el("text", { class: "q", x: x + 1.5, y: yy + 2 }, g); t.textContent = `Q${m / 3 + 1}`; }
     }
   }
-  // label under the girder's left end
-  const yl = Y(i, x0) + GH / 2 + 10;
+  const yl = Y(lane, x0) + GH / 2 + 10;
   const lab = el("text", { class: "ramp-lbl", x: x0 + 1, y: yl }, g);
-  lab.textContent = `${i + 1} ${R.label}`;
+  lab.textContent = `${lane + 1} ${R.label}`;
   const used = b.events.filter((e) => e.ramp === R.key);
   const out = used.filter((e) => e.dir === "s").length, back = used.filter((e) => e.dir === "r").length;
   const st = el("text", { class: "ramp-st", x: x0 + 1 + lab.getComputedTextLength?.() + 5 || 120, y: yl, fill: statusInfo(s).colour }, g);
@@ -253,24 +232,22 @@ function girder(svg, b, R, i, s, { x0, x1, X, Y, W }) {
   const open = () => openCell(b, i);
   hit.addEventListener("click", open);
   hit.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
-  // the statutory clock still running (or run out) on this ramp
   const clocks = new Map();
   for (const e of used) if (e.dir === "s" && e.due) clocks.set(e.thread, e);
   for (const [thread, e] of clocks) {
     const replyReceived = used.some((x) => x.thread === thread && x.dir === "r" && !x.auto && x.t > e.t);
     const later = used.some((x) => x.thread === thread && x.dir === "s" && x.wd && x.t > e.t);
     if (replyReceived || later) continue;
-    const x = X(e.due), yy = Y(i, x), late = TODAY > e.due;
+    const x = X(e.due), yy = Y(lane, x), late = TODAY > e.due;
     const m = el("g", { transform: `translate(${x} ${yy + GH / 2 + 1})` }, g);
     el("path", { d: "M0 0L3.2 5.5H-3.2Z", fill: late ? "#e5484d" : "#f0a020", stroke: "#000", "stroke-width": 0.4 }, m);
     el("title", {}, m).textContent = `${late ? "Overdue since" : "Reply due by"} ${fmt(e.due)} — ${e.s}`;
   }
 }
-
-function events(svg, b, R, i, { X, Y, zoom }) {
+function events(svg, b, R, i, lane, { X, Y, zoom }) {
   const list = b.events.filter((e) => e.ramp === R.key);
   if (!list.length) return;
-  const bucket = 7.5; // px of girder per stack
+  const bucket = 7.5;
   const stacks = new Map();
   for (const e of list) {
     const k = Math.round(X(e.d) / bucket);
@@ -278,17 +255,16 @@ function events(svg, b, R, i, { X, Y, zoom }) {
     stacks.get(k).push(e);
   }
   for (const [k, es] of stacks) {
-    const x = k * bucket, yTop = Y(i, x) - GH / 2;
+    const x = k * bucket, yTop = Y(lane, x) - GH / 2;
     const g = el("g", { class: "ico", tabindex: 0, role: "button", "aria-label": `${es.length} email${es.length > 1 ? "s" : ""}, ${fmt(es[0].d)}` }, svg);
     es.slice(0, 3).forEach((e, j) => icon(g, e, x, yTop - 5 - j * 8.5));
-    if (es.length > 3) { const t = el("text", { class: "more", x: x, y: yTop - 5 - 3 * 8.5 + 1, "text-anchor": "middle" }, g); t.textContent = `+${es.length - 3}`; }
+    if (es.length > 3) { const t = el("text", { class: "more", x, y: yTop - 5 - 3 * 8.5 + 1, "text-anchor": "middle" }, g); t.textContent = `+${es.length - 3}`; }
     el("rect", { class: "hit", x: x - 4.5, y: yTop - 32, width: 9, height: 32 }, g);
     const open = () => openEvents(b, R, es);
     g.addEventListener("click", open);
     g.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } });
   }
 }
-
 function icon(g, e, x, y) {
   if (e.dir === "s") {
     if (e.wd) return flag(g, x, y, "#ffffff");
@@ -359,6 +335,7 @@ function climber(svg, x, y) {
 
 /* ---------------------------------------------------------------------------------------------------------- lists */
 function renderHead() {
+  if (sel < 0) { $("#inst-head").innerHTML = "<p>Select an institution or a Dartboard cell to inspect its rights and remedies.</p>"; return; }
   const b = bodies[sel];
   const c = {};
   b.st.forEach((s) => (c[s] = (c[s] || 0) + 1));
@@ -369,12 +346,13 @@ function renderHead() {
   location.replace(`#${b.slug}`);
 }
 function renderLines() {
+  if (sel < 0) { $("#lines").innerHTML = ""; return; }
   const b = bodies[sel];
-  const parts = db.ramps.map((R, i) => {
+  const parts = db.ramps.map((R, i) => ({ R, i })).filter(({ i }) => b.ramps[i].applicable).map(({ R, i }, order) => {
     const s = b.st[i], list = b.events.filter((e) => e.ramp === R.key);
     const open = s === "overdue" ? " open" : "";
     const items = [...list].reverse().map((e) => `<li><span class="dir ${e.dir}">${e.dir === "s" ? "SENT" : e.auto ? "AUTO" : "REPLY"}</span>${fmt(e.d)} · <a href="${catUrl(e.id)}">${esc(e.s || "(no subject)")}</a>${e.via ? ` <em>(via ${esc(e.via)})</em>` : ""}${e.wd ? " · withdrawal" : ""}${e.rs ? " · resumed" : ""}${e.due ? ` · reply due ${fmt(e.due)}` : ""}</li>`).join("");
-    return `<details${open}><summary><b>${i + 1} ${esc(R.label)}</b><span style="color:${statusInfo(s).colour}">${statusInfo(s).label}${list.length ? ` · ${list.length}` : ""}</span></summary>
+    return `<details${open}><summary><b>${order + 1} ${esc(R.label)}</b><span style="color:${statusInfo(s).colour}">${statusInfo(s).label}${list.length ? ` · ${list.length}` : ""}</span></summary>
       <p class="basis">${esc(b.ramps[i].basis)}</p>${items ? `<ol reversed>${items}</ol>` : `<p class="none">${s === "na" ? "Not available for this kind of body." : "No email on this option yet."}</p>`}</details>`;
   });
   $("#lines").innerHTML = parts.reverse().join("");
@@ -411,6 +389,7 @@ function nextHint(b, i, s, list) {
 }
 function openCell(b, i) {
   const R = db.ramps[i], s = b.st[i], list = b.events.filter((e) => e.ramp === R.key);
+  renderSelectedCell(b, i);
   const threads = new Set(list.map((e) => e.thread)).size;
   const refs = [...new Set(list.flatMap((e) => e.refs || []))];
   show(`<p class="k">${b.n}. ${esc(b.name)}</p><h3 id="sheet-title">${i + 1} · ${esc(R.label)}</h3>
@@ -436,18 +415,28 @@ function show(html) { lastFocus = document.activeElement; $("#sheet-body").inner
 function hide() { $("#sheet").hidden = true; lastFocus?.focus?.(); }
 
 /* ------------------------------------------------------------------------------------------------------- controls */
+function clearSelection() {
+  sel = -1;
+  $("#inst").value = "";
+  $("#prev").disabled = true; $("#next").disabled = true;
+  renderTally(); renderWheel(); renderHead(); renderRamps(); renderLines();
+}
 function choose(i, scroll) {
+  if (!bodies.length) return;
   sel = (i + bodies.length) % bodies.length;
   $("#inst").value = String(sel);
-  renderWheel(); renderHead(); renderRamps(); renderLines();
+  $("#prev").disabled = false; $("#next").disabled = false;
+  renderTally(); renderWheel(); renderHead(); renderRamps(); renderLines();
   if (scroll) $(".climb").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function setupControls() {
   const sel_ = $("#inst");
   const byGroup = new Map();
   bodies.forEach((b, i) => { if (!byGroup.has(b.group)) byGroup.set(b.group, []); byGroup.get(b.group).push([b, i]); });
-  sel_.innerHTML = db.groups.filter((g) => byGroup.has(g)).map((g) => { const list = byGroup.get(g); return `<optgroup label="${esc(g)} (${list.length})">${list.map(([b, i]) => `<option value="${i}">${b.n}. ${esc(b.name)}${b.st.includes("overdue") ? " — overdue" : ""}</option>`).join("")}</optgroup>`; }).join("");
-  sel_.addEventListener("change", () => choose(+sel_.value));
+  sel_.innerHTML = `<option value="">Select an institution…</option>` + db.groups.filter((g) => byGroup.has(g)).map((g) => { const list = byGroup.get(g); return `<optgroup label="${esc(g)} (${list.length})">${list.map(([b, i]) => `<option value="${i}">${b.n}. ${esc(b.name)}${b.st.includes("overdue") ? " — overdue" : ""}</option>`).join("")}</optgroup>`; }).join("");
+  sel_.value = "";
+  $("#prev").disabled = true; $("#next").disabled = true;
+  sel_.addEventListener("change", () => sel_.value === "" ? clearSelection() : choose(+sel_.value));
   $("#prev").addEventListener("click", () => choose(sel - 1));
   $("#next").addEventListener("click", () => choose(sel + 1));
   document.querySelectorAll(".zoom button").forEach((bt) => bt.addEventListener("click", () => {
@@ -459,14 +448,12 @@ function setupControls() {
   $("#sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") hide(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#sheet").hidden) hide(); });
 }
-
 load().then(() => {
+  renderTally(); renderLegend(); setupControls();
   const want = decodeURIComponent(location.hash.slice(1));
   const hit = bodies.findIndex((b) => b.slug === want || slug(b.name) === want);
-  // default: the body with the most overdue lines, else the busiest
-  const score = (b) => b.st.filter((s) => s === "overdue").length * 1000 + b.sent + b.recv;
-  sel = hit >= 0 ? hit : bodies.reduce((best, b, i) => (score(b) > score(bodies[best]) ? i : best), 0);
-  renderTally(); renderLegend(); setupControls(); choose(sel);
+  if (hit >= 0) choose(hit); // a deep link may select an institution, but never a cell or a summary tile
+  else { sel = -1; renderWheel(); renderHead(); renderRamps(); renderLines(); }
 }).catch((e) => {
   $("#fresh").textContent = `The Dartboard database could not be loaded (${e.message}).`;
 });
