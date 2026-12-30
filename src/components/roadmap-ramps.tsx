@@ -867,7 +867,7 @@ function upcoming(lanes: Lane[], todayStr: string): Up[] {
 }
 
 /* ---------- component ---------- */
-export function RoadmapRamps({ preferName }: { preferName?: string }) {
+export function RoadmapRamps({ preferLaneId, selectionKey }: { preferLaneId: string | null; selectionKey: string }) {
   const [data, setData] = useState<Roadmap | null>(null);
   const [failed, setFailed] = useState(false);
   const [laneId, setLaneId] = useState<string | null>(null);
@@ -912,16 +912,14 @@ export function RoadmapRamps({ preferName }: { preferName?: string }) {
 
   useEffect(() => {
     if (!lanes.length) return;
-    if (preferName) {
-      const p = preferName.toLowerCase();
-      const m = lanes.find((l) => l.name.toLowerCase() === p) ?? lanes.find((l) => l.name.toLowerCase().includes(p) || p.includes(l.name.toLowerCase()));
-      if (m) {
-        setLaneId(m.id);
-        return;
-      }
-    }
-    setLaneId((cur) => cur ?? lanes[0].id);
-  }, [lanes, preferName]);
+    const match = preferLaneId ? lanes.find((l) => l.id === preferLaneId) : undefined;
+    // Reset on every top-level party change, including transitions between two
+    // parties that both have no matching lane. Do not let a previous lane linger.
+    setLaneId(match?.id ?? null);
+    setHit(null);
+    setFcOpen(false);
+    setFcBoard(false);
+  }, [lanes, preferLaneId, selectionKey]);
 
   const lane = lanes.find((l) => l.id === laneId) ?? null;
   const L = useMemo(() => (lane && todayStr ? layout(lane, ms(todayStr)) : null), [lane, todayStr]);
@@ -1006,6 +1004,8 @@ export function RoadmapRamps({ preferName }: { preferName?: string }) {
   const pick = (id: string) => {
     setLaneId(id);
     setHit(null);
+    setFcOpen(false);
+    setFcBoard(false);
     wrapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const idx = lane ? lanes.indexOf(lane) : -1;
@@ -1036,6 +1036,7 @@ export function RoadmapRamps({ preferName }: { preferName?: string }) {
           className="h-11 min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 text-base text-fg"
         >
           {!lanes.length && <option value="">Loading the roadmap…</option>}
+          {lanes.length > 0 && !lane && <option value="">No linked lane — choose one</option>}
           {lanes.map((l) => (
             <option key={l.id} value={l.id}>
               {`${l.name} · step ${l.reached || 1}/11`}
@@ -1052,6 +1053,12 @@ export function RoadmapRamps({ preferName }: { preferName?: string }) {
           ›
         </button>
       </div>
+      {data && !failed && !lane && (
+        <p role="status" className="mb-2 rounded-xl border border-line bg-surface p-3 text-sm text-muted">
+          No roadmap lane is linked to this Dartboard selection. The previous institution’s climb is deliberately hidden.
+          Choose a lane in the selector only when you want to inspect a different body.
+        </p>
+      )}
       {lane && (
         <div className="mb-2 flex flex-wrap items-center gap-2 px-1">
           <button type="button" onClick={() => setFcOpen((v) => !v)} aria-expanded={fcOpen} aria-controls="roadmap-forecast"
@@ -1074,6 +1081,12 @@ export function RoadmapRamps({ preferName }: { preferName?: string }) {
             );
           })}
         </div>
+      )}
+      {lane && (fcOpen || fcBoard) && fdoc && data && fdoc.today < data.as_of && (
+        <p role="status" className="mb-2 rounded-xl border border-line bg-surface p-3 text-xs leading-relaxed text-muted">
+          Historical forecast snapshot: {fmt(fdoc.today)}. The roadmap dataset is dated {fmt(data.as_of)}.
+          The forecast predates that later snapshot and does not include subsequent correspondence; treat it as an illustrative worst-case model, not the current position.
+        </p>
       )}
       {lane && fcOpen && (
         <div id="roadmap-forecast" className="mb-2 rounded-2xl border border-line bg-surface p-2">
