@@ -87,6 +87,9 @@ test("later replies remain unassessed and the public page explains its evidence 
   const page = readFileSync(new URL("../site-src/index.html", import.meta.url), "utf8");
   const dbRules = readFileSync(new URL("./dartboard-db.mjs", import.meta.url), "utf8");
   assert.match(app, /Reply received · not assessed/);
+  assert.match(app, /No email recorded · verify/);
+  assert.match(app, /does not establish that it was unused or exhausted/);
+  assert.doesNotMatch(app, /Available for this body and not used yet/);
   assert.match(app, /cannot establish whether each question was answered or disclosure was complete/);
   assert.doesNotMatch(app, /label: "Answered"/);
   assert.match(page, /correspondence-level snapshot only/i);
