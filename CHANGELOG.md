@@ -1,3 +1,16 @@
+## [1.2.3] - 2026-12-30
+
+### Fixed
+- Resolve Dartboard selections to roadmap lanes by stable ramp ID, not fuzzy names.
+- Clear the previous institution's Donkey Kong climb when the selected institution has no mapped lane; show an explicit no-match state and allow deliberate manual selection.
+- Reset open forecast overlays and detail selections when changing institutions.
+- Label the completed-board projection as a historical snapshot when its 23 October data predates the 21 November roadmap baseline.
+
+### Safeguards
+- Do not infer a missing lane from a similar name or display another institution's records.
+- Do not present an out-of-date forecast as the current position.
+- No private correspondence bodies, private addresses or attachment contents are added.
+
 ## [1.2.2] - 2026-12-30
 
 ### Fixed
