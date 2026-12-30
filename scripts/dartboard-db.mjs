@@ -11,28 +11,30 @@
  * triage aid about how a line stands, never a finding about anyone's motive.
  */
 
-/** Escalation options, bottom ramp first. The order is the usual sequence, not a compulsory one. */
+/** Rights and remedies, ordered from first request (outer ring / first ramp) to enforcement (inner ring / final ramp).
+ * Preservation can be requested urgently and in parallel; the displayed order is a navigation aid, not a rule to delay it.
+ * Physical inspection is a practical verification avenue, not an automatic right of entry or inspection.
+ */
 export const RAMPS = [
-  { key: "preserve", label: "Preservation notice", short: "Preserve",
-    basis: { public: "Request to retain records while enquiries continue (no statutory form)", private: "Request to retain records while enquiries continue (no statutory form)", oversight: "Request to retain the case file" } },
-  { key: "request", label: "Request", short: "Request",
-    basis: { public: "FOIA 2000 s.1 · EIR 2004 reg.5 · UK GDPR Art.15 (subject access) · records enquiry", private: "Records enquiry · UK GDPR Art.15 (subject access)", oversight: "Case or complaint submitted to the body" } },
-  { key: "chase", label: "Chase · clarify · narrow", short: "Chase",
-    basis: { public: "FOIA s.10 (20 working days) · s.16 advice and assistance · EIR reg.9", private: "Follow-up within the body's own service standards", oversight: "Follow-up on the case" } },
-  { key: "review", label: "Internal review", short: "Review",
-    basis: { public: "FOIA s.45 Code of Practice (internal review) · EIR reg.11 reconsideration", private: null, oversight: "Review of the case decision" } },
+  { key: "request", label: "FOI / EIR / SAR / records request", short: "Request",
+    basis: { public: "FOIA 2000 s.1 · EIR 2004 reg.5 · UK GDPR Art.15 (where personal data is sought)", private: "Records enquiry by agreement · UK GDPR Art.15 (personal data only)", oversight: "Case, review or complaint submitted under the body's procedure" } },
+  { key: "inspect", label: "Physical record check", short: "Record check",
+    basis: { public: "Identify the actual record-holder and custodian; request a physical/manual check and inspection where lawfully available; match the record to its catalogue, index, label and file reference. This is a verification request, not a universal statutory inspection right.", private: "Ask the archive or custodian to verify the physical item and catalogue/label, and arrange access where its rules permit. A subject-access right covers personal data, not every historic record.", oversight: "Ask the body to verify and, where its procedure permits, inspect the relevant case file and its index." } },
+  { key: "preserve", label: "Record preservation", short: "Preserve",
+    basis: { public: "Ask the authority to retain relevant records, metadata, indexes and audit trails while enquiries/reviews continue; preservation can be requested urgently and in parallel.", private: "Ask the holder/custodian to retain relevant records, metadata, indexes and audit trails while enquiries continue.", oversight: "Ask the oversight body to retain the case file, decision record and audit trail." } },
+  { key: "review", label: "Internal review / reconsideration", short: "Review",
+    basis: { public: "FOIA s.45 Code of Practice (internal review) · EIR reg.11 reconsideration · request reconsideration of a SAR decision where appropriate", private: null, oversight: "Request reconsideration or review under the body's own case procedure; not every body offers an internal review." } },
   { key: "complaint", label: "Formal complaint", short: "Complaint",
-    basis: { public: "The body's published complaints procedure", private: "The body's own complaints procedure", oversight: "Service complaint about the body" } },
-  { key: "regulator", label: "Regulator", short: "Regulator",
-    basis: { public: "ICO: FOIA s.50 application · UK GDPR Art.77 complaint", private: "Sector regulator · ICO for subject-access handling (UK GDPR Art.77)", oversight: null } },
-  { key: "ombudsman", label: "Ombudsman · MP · Senedd", short: "Ombudsman",
-    basis: { public: "PSOW / PHSO (via an MP) · elected representatives · scrutiny", private: "Sector ombudsman · elected representatives", oversight: "PHSO (via an MP) · elected representatives" } },
-  { key: "court", label: "Tribunal · court", short: "Court",
-    basis: { public: "First-tier Tribunal (Information Rights), FOIA s.57 · judicial review", private: "CPR 31.16 pre-action disclosure · court order", oversight: "Judicial review" } },
+    basis: { public: "The body's published complaints procedure, distinct from an FOI/EIR internal review.", private: "The body's own complaints procedure or governing body's complaints route.", oversight: "Service complaint about the body's handling, subject to its complaints procedure." } },
+  { key: "regulator", label: "Independent regulator (e.g. ICO)", short: "Regulator",
+    basis: { public: "ICO: FOIA s.50 application · EIR reg.18 complaint · UK GDPR Art.77 complaint, as applicable", private: "Sector regulator where the body's activity is regulated · ICO for subject-access/data-protection handling (UK GDPR Art.77)", oversight: null } },
+  { key: "ombudsman", label: "Ombudsman / elected oversight", short: "Ombudsman",
+    basis: { public: "PSOW or PHSO (via an MP), only where the body's jurisdiction permits · elected representatives / scrutiny", private: null, oversight: "A further independent oversight route only where jurisdiction permits; an ombudsman cannot generally review another ombudsman's decision." } },
+  { key: "court", label: "Court action to enforce duties", short: "Court",
+    basis: { public: "Information-rights tribunal where a statutory appeal exists · judicial review / other properly founded proceedings to challenge the institution's decision or failure to perform a legal duty. Not an application to set aside BP v Buckler [1987].", private: "A properly founded civil claim or pre-action disclosure route (e.g. CPR 31.16 where its conditions are met), directed at the institution's own conduct/duties; not an application to set aside BP v Buckler [1987].", oversight: "Judicial review or other properly founded proceedings concerning the body's own decision or failure to perform a legal duty; not an application to set aside BP v Buckler [1987]." } },
 ];
-export const RAMP_INDEX = Object.fromEntries(RAMPS.map((r, i) => [r.key, i]));
 
-/** Body-specific wording for the regulator ramp. */
+/** Body-specific wording for the regulator ramp. *//** Body-specific wording for the regulator ramp. */
 const REGULATOR_OVERRIDE = {
   "HM Land Registry": "HM Land Registry Independent Complaints Reviewer · ICO (FOIA s.50)",
   "Heneb (formerly GGAT) / Historic Environment Record": "ICO (EIR reg.18 where the HER is environmental information) · Charity Commission",
@@ -46,6 +48,7 @@ const REGULATOR_OVERRIDE = {
 const RX = {
   court: /tribunal|judicial review|\bCPR\b|pre-action|claim form|court application|procedural enquiry/i,
   preserve: /preserv|do not destroy|retention hold/i,
+  inspect: /physical (?:record|file|archive) (?:check|inspection)|(?:inspect|inspection) (?:the )?(?:physical )?(?:record|file|archive)|check (?:the )?(?:physical )?(?:record|file|archive)|custodian check|record-to-catalogue|catalogue-to-record|file retrieval/i,
   regulator: /\bICO\b|information commissioner|\bIC-\d|s\.?\s?50\b|independent complaints reviewer|\bICR\//i,
   review: /internal review|\bI\/R\b|\bIR\s?\d|IR20\d\d|review request|request for (an? )?review|reconsider/i,
   complaint: /complain/i,
@@ -55,7 +58,7 @@ const RX = {
   auto: /^\s*(automatic reply|auto(mated)? response|out of office|gwyliau)|^automatic|libanswers|derbyniwyd|we have received|have received your|has been received|was received|acknowledg|please update the status|delayed response|verify your email|has been stored/i,
 };
 
-const STAGE_ORDER = ["preserve", "court", "regulator", "review", "complaint"];
+const STAGE_ORDER = ["preserve", "court", "regulator", "review", "complaint", "inspect"];
 const FRESH = /\bfresh\b|\bnew (FOI|EIR|request)|new FOI\/EIR request/i;
 
 /** The ramp an email belongs to, judged from its subject line. */
@@ -187,19 +190,18 @@ export function buildDb(rows, cfg, meta = {}) {
       const withdraw = RX.withdraw.test(m.subject);
       const resume = m.dir === "sent" && RX.resume.test(m.subject);
       const auto = m.dir === "received" && isAuto(m.subject);
+      const chase = m.dir === "sent" && RX.chase.test(m.subject);
       let stage;
       if (m.dir === "sent") {
-        if ((withdraw || resume) && th.stage) stage = th.stage; // closing or reopening a line stays on that line's ramp
+        if ((withdraw || resume) && th.stage) stage = th.stage; // closing or reopening a line stays on that line's avenue
         else if (kw) stage = kw;
         else if (FRESH.test(m.subject)) stage = "request";
-        else if (th.sent === 0 && th.stage === null && !RX.chase.test(m.subject)) stage = "request";
-        else if (th.stage && th.stage !== "request") stage = th.stage;
-        else stage = th.sent === 0 && th.stage === null ? "request" : "chase";
+        else if (th.sent === 0 && th.stage === null && !chase) stage = "request";
+        else stage = th.stage || "request"; // a chase is an action on the existing avenue, not a separate ramp
         th.sent++;
       } else {
         stage = (kw && kw !== "preserve") ? kw : (th.stage || kw || "request");
       }
-      if (stage === "chase" && th.stage === null) stage = "request";
       // a body's own board never shows a regulator rung for oversight bodies: their case lines sit on request/chase
       if (reg.type === "oversight" && stage === "regulator") stage = m.dir === "sent" && th.sent > 1 ? "chase" : "request";
       if (reg.type === "private" && stage === "review") stage = "complaint";
@@ -207,8 +209,8 @@ export function buildDb(rows, cfg, meta = {}) {
       else if (th.stage === null) th.stage = stage;
       I.threads.set(thread, th);
       // a statutory clock starts from a request or review request, a fresh/narrowed request, or a request to resume one
-      const starts = m.dir === "sent" && !withdraw && (stage !== "chase" || resume);
-      const clock = starts ? clockFor(m.subject, reg.type, stage === "chase" ? th.stage || "request" : stage) : null;
+      const starts = m.dir === "sent" && !withdraw && (!chase || resume);
+      const clock = starts ? clockFor(m.subject, reg.type, stage) : null;
       I.events.push({
         id: m.id, d: m.dt.slice(0, 10), t: m.dt, dir: m.dir === "sent" ? "s" : "r", ramp: stage, thread,
         s: m.subject, auto: auto || undefined, wd: withdraw || undefined, rs: resume || undefined, ho: m.headersOnly || undefined,
