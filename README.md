@@ -81,3 +81,8 @@ Latest commits on `dartboard` at the split:
 | 2026-10-23 | `4a0f23c` | dartboard: neutral wording on the free GOV.UK property search step |
 
 Never force-push; never delete the old branch.
+
+
+## Catalogue merge safeguards — 2 January 2027
+
+The build reads the consolidated email index plus pending append files. It deduplicates identical Gmail message IDs and now excludes (with an explicit `excluded.idConflicts` warning) any append row that reuses an EV identifier already assigned to a different message. Do not silently reassign IDs or publish conflicting rows; resolve them through a metadata-only catalogue PR. The `Church of England Archives` correspondent alias resolves to the existing `Church of England archives (Lambeth Palace Library)` institution so its 30 December transfer-schedule follow-up is not left as an unknown domain.

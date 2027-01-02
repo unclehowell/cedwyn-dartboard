@@ -18,6 +18,7 @@ import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDb } from "./dartboard-db.mjs";
+import { mergeCatalogueRows } from "./catalogue-merge.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "site");
@@ -57,12 +58,7 @@ const cat =
     process.exit(1);
   }));
 
-const rows = [...cat.index.records];
-const have = new Set(rows.map((r) => r[10] || r[0]));
-let appended = 0;
-for (const a of cat.appends)
-  for (const r of a.records || [])
-    if (!have.has(r[10] || r[0])) { rows.push(r); have.add(r[10] || r[0]); appended++; }
+const { rows, idConflicts, appended } = mergeCatalogueRows(cat.index.records, cat.appends);
 const updated = [cat.index.updated, ...cat.appends.map((a) => a.updated)].filter(Boolean).sort().pop() || null;
 const version = (await readFile(join(ROOT, ".version"), "utf8")).trim();
 
@@ -73,6 +69,10 @@ const db = buildDb(rows, cfg, {
   catalogueCommit: process.env.CATALOGUE_COMMIT || null,
   source: cat.from.startsWith("http") ? "GitHub main" : "estate checkout",
 });
+db.reconciliation.idConflicts = idConflicts.length;
+db.excluded.idConflicts = idConflicts.map((x) => x.id);
+if (idConflicts.length)
+  console.warn(`[dartboard] append rows with reused EV ids excluded pending reconciliation: ${idConflicts.map((x) => x.id).join(" | ")}`);
 if (db.excluded.unknownNames.length)
   console.warn(`[dartboard] add to config/institutions.json: ${db.excluded.unknownNames.join(" | ")}`);
 

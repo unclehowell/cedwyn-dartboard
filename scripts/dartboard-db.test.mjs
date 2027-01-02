@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildDb, rampStatus, keywordStage, isAuto, addWorkingDays, addOneMonth, clockFor, refsIn, RAMPS } from "./dartboard-db.mjs";
+import { buildDb, rampStatus, keywordStage, isAuto, addWorkingDays, addOneMonth, clockFor, refsIn, RAMPS, resolveNames } from "./dartboard-db.mjs";
+import { mergeCatalogueRows } from "./catalogue-merge.mjs";
 
 const cfg = JSON.parse(readFileSync(new URL("../config/institutions.json", import.meta.url)));
 const row = (id, dt, dir, inst, subject, thread, msg) => [id, dt, dir, inst ? [inst] : [], "", subject, thread, 0, 26, 0, msg || "gm-" + id, "", 0, 0];
@@ -118,4 +119,20 @@ test("renderer covers every emitted state and safely falls back for unknown stat
   assert.ok(app.includes("const statusInfo = (key) => STATUS[key] || STATUS.unknown;"));
   assert.ok(!app.includes("STATUS[s]") && !app.includes("STATUS[k]"));
   assert.ok(app.includes("Reply received · not assessed"));
+});
+
+
+test("catalogue append merge skips duplicate messages and excludes conflicting EV IDs", () => {
+  const base = row("EV-2058", "2026-11-27T20:59:41Z", "r", "Report Fraud", "Report Fraud — report stored", "t-base", "gm-base");
+  const sameMessage = row("EV-9000", "2026-11-27T20:59:41Z", "r", "Report Fraud", "Duplicate source message", "t-base", "gm-base");
+  const conflictingId = row("EV-2058", "2026-11-09T16:18:38Z", "r", "Member of Parliament", "From the Office of Stephen Doughty MP", "t-old", "gm-old");
+  const unique = row("EV-3171", "2026-11-09T17:00:00Z", "s", "Member of Parliament", "Unique backfill", "t-new", "gm-new");
+  const merged = mergeCatalogueRows([base], [{ part: 26, records: [sameMessage, conflictingId, unique] }]);
+  assert.deepEqual(merged.rows.map(r => r[0]), ["EV-2058", "EV-3171"]);
+  assert.deepEqual(merged.idConflicts, [{ id: "EV-2058", part: 26 }]);
+  assert.equal(merged.appended, 1);
+});
+
+test("Church of England Archives sender alias resolves to the existing Lambeth Palace institution", () => {
+  assert.deepEqual(resolveNames(["Church of England Archives"], cfg), ["Church of England archives (Lambeth Palace Library)"]);
 });

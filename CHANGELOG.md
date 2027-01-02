@@ -1,3 +1,15 @@
+## Unreleased — 2 January 2027
+
+### Fixed
+- Exclude append rows that reuse an existing EV identifier for a different Gmail message; expose the conflicting EV IDs in generated DB exclusions rather than silently creating duplicate evidence IDs.
+- Preserve message-ID deduplication for repeated copies of the same email.
+- Map the `Church of England Archives` sender label to the canonical Lambeth Palace Library institution, so the 30 December transfer-schedule follow-up is included in the correct institutional timeline.
+- Add regression tests for append conflicts and the archive alias.
+
+### Safeguards
+- No email bodies, private addresses or attachment contents are added.
+- Conflicting records remain excluded pending a controlled ID reconciliation; no existing catalogue ID is reassigned.
+
 ## [1.2.2] - 2026-12-30
 
 ### Fixed
